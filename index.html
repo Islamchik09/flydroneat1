@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Подлёт</title>
+<link rel="artifact-thumbnail" href="thumb.jpg">
+<meta name="claude:search" content="Сайт доставки еды дронами: рекламная главная, страница меню с корзиной и оформлением заказа и живая симуляция полёта на настоящей карте всего Бишкека. Food delivery website with drone tracking simulator, weather, no-fly zones, battery and ETA. Современный вид: фотографии блюд, реалистичный 3D-дрон над городом, белый и графитовый фон, красный акцент. Есть кабинет администратора: заказы, клиенты, товары, цены, советы по марже.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap">
+<style>
+/* Нейтральная база, фотография ведёт, красный только для действий */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0f11);--ink:light-dark(#121316,#f3f4f5);--soft:light-dark(#5b606a,#a4aab4);--card:light-dark(#fff,#1a1c20);--line:light-dark(#e3e5e9,#2d3036);--tint:light-dark(#f2f3f5,#1f2226);--dark:#111317;--red:light-dark(#dc2f14,#ff5b3d);--onred:light-dark(#fff,#1c0602);--sel:light-dark(#121316,#f3f4f5);--onsel:light-dark(#fff,#121316)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html{scroll-behavior:smooth;scroll-padding-top:61px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Onest,Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-weight:700;line-height:1.08;margin:0;letter-spacing:-.025em;text-wrap:balance}
+h2{font-size:clamp(30px,4vw,46px)}h3{font-size:18px;line-height:1.25;letter-spacing:-.01em}p{margin:0}img{max-width:100%;display:block}
+.band{padding:clamp(40px,6vw,80px) max(5vw,16px,calc((100vw - 1240px)/2))}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;min-height:44px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px 22px;border-radius:12px;background:var(--red);color:var(--onred);font-weight:700;text-decoration:none}
+.btn:hover{filter:brightness(1.08)}.btn.alt{background:var(--tint);color:var(--ink)}.btn:disabled{opacity:.5;cursor:default}
+input,select,textarea{width:100%;min-height:48px;padding:10px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);font-size:16px}
+label{font-weight:600;font-size:14px;display:grid;gap:5px}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.soft{color:var(--soft)}.small{font-size:14px}[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 94%,transparent);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);display:flex;align-items:center;gap:26px;padding:9px max(5vw,16px,calc((100vw - 1240px)/2))}
+.logo{font-size:22px;font-weight:800;letter-spacing:-.03em;color:inherit;text-decoration:none;display:flex;gap:8px;align-items:center}#logo{touch-action:manipulation;user-select:none;-webkit-user-select:none}.logo img{width:40px;height:40px;margin:-4px 0 -4px -6px}
+header nav{display:flex;gap:22px;margin-right:auto}header nav a{color:var(--soft);text-decoration:none;font-weight:500;padding:10px 0}header nav a:hover,header nav a[aria-current]{color:var(--ink)}
+header button{font-weight:600;padding:8px 14px;border-radius:10px}header .cartb{background:var(--sel);color:var(--onsel)}
+@media(max-width:800px){header nav{display:none}header .logo{margin-right:auto}header{gap:4px}}
+.hero{position:relative;background:#2c3440 url(img/city.webp) 50% 0/cover;color:#fff;overflow:hidden;min-height:min(720px,calc(100vh - 62px));display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);align-items:center;gap:10px;isolation:isolate}
+.hero::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#0b0e13d9 0,#0b0e138c 42%,#0b0e1300 72%),linear-gradient(0deg,#0b0e1399 0,#0b0e1300 40%)}
+.hero h1{font-size:clamp(36px,4.6vw,56px)}.hero .txt{display:grid;gap:20px;justify-items:start}.hero p{font-size:18px;max-width:33em;color:#ffffffe6}
+.dr{height:auto;width:min(116%,860px);max-width:none;justify-self:center;margin-top:-7%;filter:drop-shadow(0 40px 34px #0006);animation:bob 6s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-14px) rotate(-.7deg)}}
+.where{background:var(--card);color:var(--ink);border-radius:18px;padding:16px;display:grid;gap:12px;width:min(100%,470px);box-shadow:0 24px 60px #0005}.where b{font-size:18px;line-height:1.3}
+.where div{display:flex;gap:8px;flex-wrap:wrap}.where .btn{flex:1 1 150px;padding-inline:12px;text-align:center}
+@media(max-width:760px){.hero{grid-template-columns:1fr;padding-top:26px;padding-bottom:26px;min-height:0;background-size:auto 100%;background-position:60% 0}.hero::before{background:linear-gradient(0deg,#0b0e13f2 40%,#0b0e13b0 62%,#0b0e1310 88%)}.dr{order:-1;width:104%;margin:0}}
+</style>
+<header>
+  <a class="logo" id="logo" href="#top"><img src="img/topn.webp" alt="" width="40" height="40">Подлёт</a>
+  <nav id="nav"><a href="#top">Главная</a><a href="#menu">Заказать еду</a><a href="#map">Карта полётов</a><a href="#faq">Вопросы</a></nav>
+  <button id="ordersB">Заказы</button>
+  <button id="cartB" class="cartb">Корзина</button>
+</header>
+<main id="top">
+<div data-v="home">
+<section class="hero band">
+  <div class="txt">
+    <h1>Пробки внизу,<br>обед наверху</h1>
+    <p>Дрон заберёт плов, бургер или роллы на кухне и опустит коробку прямо к вам во двор.</p>
+    <div class="cta"><a class="btn" href="#menu">Заказать еду</a><a class="btn gl" href="#map">Посмотреть дроны в небе</a></div>
+  </div>
+  <img class="dr" src="img/hero.webp" width="1500" height="527" alt="Белый дрон с красной коробкой еды летит над Бишкеком">
+</section>
+<style>
+.hero h1{font-size:clamp(42px,5.6vw,80px);line-height:1;letter-spacing:-.04em}.hero .txt{gap:24px}.hero p{font-size:clamp(18px,1.6vw,21px);max-width:27em}
+.cta{display:flex;flex-wrap:wrap;gap:12px}.cta .btn{min-height:56px;padding-inline:28px;font-size:18px}.gl{background:#ffffff26;color:#fff;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.sh{display:flex;flex-wrap:wrap;gap:10px 30px;justify-content:space-between;align-items:end;margin-bottom:28px}.sh a{color:var(--ink);font-weight:600;line-height:44px}
+.hits{display:grid;grid-template-columns:2fr 1fr 1fr;grid-template-rows:1fr 1fr;gap:16px}.hit{position:relative;border-radius:18px;overflow:hidden;padding:0;text-align:left;color:#fff;background:#23262c;aspect-ratio:1/1}.hit:first-child{grid-row:1/3;aspect-ratio:auto}.hit img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .5s cubic-bezier(.2,.7,.2,1)}.hit:hover img{transform:scale(1.04)}
+.hit span{position:absolute;inset:auto 0 0;padding:70px 18px 16px;background:linear-gradient(#0b0e1300,#0b0e13d9);display:grid;gap:2px;font-weight:600;line-height:1.25}.hit b{font-size:20px;letter-spacing:-.02em}.hit:first-child span{padding:120px 26px 24px;font-size:18px}.hit:first-child b{font-size:clamp(28px,3vw,40px);line-height:1.1}
+.promo{background:#cf2a10;color:#fff;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:center;gap:30px;padding-block:44px;overflow:hidden}.promo h2{font-size:clamp(44px,7vw,96px);line-height:.98;letter-spacing:-.045em}.promo .txt{display:grid;gap:20px;justify-items:start;font-size:19px}.promo img{width:min(100%,520px);height:auto;justify-self:center;filter:drop-shadow(0 30px 24px #5a0f0055)}.promo .btn{background:#fff;color:#121316}
+.kit{display:grid;grid-template-columns:repeat(5,1fr);gap:16px}.kit button{padding:0;text-align:left;display:grid;gap:4px;align-content:start}.kit .pic{aspect-ratio:1/1;margin-bottom:8px}.kit b{font-size:18px;line-height:1.25}
+.fly{color:#fff;background:linear-gradient(90deg,#0b0e13f2 0,#0b0e13b8 45%,#0b0e1326),url(map/city.webp) 60% 42%/cover;min-height:480px;display:grid;align-items:center}.fly div{display:grid;gap:20px;justify-items:start;max-width:560px;font-size:19px}
+@media(max-width:900px){.hits{grid-template-columns:1fr 1fr;grid-template-rows:none}.hit:first-child{grid-row:auto;grid-column:1/-1;aspect-ratio:4/3}.kit{gap:10px}}
+@media(max-width:760px){.promo{grid-template-columns:1fr}.promo img{width:min(78%,340px);order:-1}.cta,.cta .btn{width:100%}.fly{min-height:420px;background:linear-gradient(0deg,#0b0e13f2 20%,#0b0e1399),url(map/city.webp) 60% 42%/cover}}
+@media(max-width:560px){.hits{gap:10px}.hit span{padding:50px 12px 12px;font-size:15px}.hit b{font-size:17px}.kit{grid-template-columns:1fr 1fr;gap:20px 10px}.kit button:last-child:nth-child(odd){grid-column:1/-1}.kit button:last-child:nth-child(odd) .pic{aspect-ratio:2/1}}
+@media(max-width:760px){.hero::before{background:linear-gradient(0deg,#0b0e13f2 45%,#0b0e13d9 66%,#0b0e1310 92%)}}
+footer a{display:inline-block}header button{white-space:nowrap}@media(max-width:480px){header button{padding:8px 10px}header .logo{gap:4px}.logo img{flex:none}.cw{display:none}}
+#map{padding-top:36px}
+</style>
+<section class="band"><div class="sh"><h2>Чаще всего взлетают</h2><a href="#menu">Всё меню</a></div><div class="hits" id="hits"></div></section>
+<section class="promo band" id="promoS"><div class="txt"><h2 id="prH"></h2><p id="prP"></p><button class="btn" id="prB">Заказать со скидкой</button></div><img src="img/drop.webp" width="760" height="513" alt="Дрон опускает красную коробку на тросе" loading="lazy"></section>
+<section class="band"><div class="sh"><h2>Пять кухонь в одном заказе</h2></div><div class="kit" id="kit"></div></section>
+<section class="band" id="how">
+  <h2>Как летает ваш обед</h2>
+  <ol class="steps">
+    <li><figure><img src="img/1.webp" alt="" loading="lazy"></figure><h3>Кухня готовит</h3><p>Каждая кухня собирает свою часть заказа и ставит её в термокоробку.</p></li>
+    <li><figure><img class="r" src="img/hero.webp" alt="" loading="lazy"></figure><h3>Дрон взвешивает груз</h3><p>Если заказ тяжелее 2,5 кг, он автоматически делится на несколько рейсов.</p></li>
+    <li><figure><img src="map/21.webp" alt="" loading="lazy"><svg viewBox="0 0 400 300"><circle cx="205" cy="172" r="66" fill="#dc2f1433" stroke="#dc2f14" stroke-width="3" stroke-dasharray="9 7"/><path d="M34 250 112 96 214 70 296 106 366 226" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path d="M34 250 112 96 214 70 296 106 366 226" fill="none" stroke="#dc2f14" stroke-width="4.500" stroke-linecap="round" stroke-linejoin="round"/><image href="img/top.webp" x="178" y="34" width="76" height="76" transform="rotate(8 216 72)"/></svg></figure><h3>Маршрут огибает зоны</h3><p>Кратчайший путь строится в обход стадионов, ТЭЦ и машзавода, с учётом ветра.</p></li>
+    <li><figure><img class="r" src="img/drop.webp" alt="" loading="lazy"></figure><h3>Коробка спускается</h3><p>Дрон зависает на 30 метрах и опускает заказ на тросе, не приземляясь.</p></li>
+  </ol>
+  <div class="lim"><div><b>2,5 кг</b>груз одного дрона</div><div><b>16 м/с</b>скорость в штиль</div><div><b>12 м/с</b>предел ветра для вылета</div><div><b id="lFee">90 сом</b><span id="lFree">рейс, бесплатно от 1 500 сом</span></div></div>
+</section>
+<section class="fly band"><div><h2>Видно каждый метр полёта</h2><p>На живой карте Бишкека заказ виден от кухни до двора: высота, заряд, ветер и минуты до спуска.</p><a class="btn" href="#map">Открыть карту</a></div></section>
+<section class="band" id="faq"><h2>Вопросы</h2><div>
+  <details open><summary>Что будет, если поднимется сильный ветер?</summary><p>При ветре сильнее 12 м/с новые вылеты ждут на кухне, а дроны в воздухе долетают медленнее или быстрее в зависимости от направления. Попробуйте режим «Шторм» на карте.</p></details>
+  <details><summary>Можно ли заказать сразу из нескольких кухонь?</summary><p>Да. От каждой кухни вылетит свой дрон, и на карте можно переключаться между рейсами.</p></details>
+  <details><summary>Можно ли отменить заказ?</summary><p>Пока ни один дрон не взлетел, кнопка отмены есть на странице «Карта полётов».</p></details>
+  <details><summary>Куда нельзя доставить?</summary><p>В красные круги вокруг стадионов, ТЭЦ и машзавода и за край карты. Эти зоны условные, для демонстрации: настоящие ограничения полётов в Бишкеке нужно уточнять у авиационных властей.</p></details>
+  <details><summary>Это настоящие заказы и оплата?</summary><p>Нет, это демонстрация. Деньги не списываются, а заказ с именем, телефоном и адресом видит администратор сайта.</p></details>
+</div></section>
+</div>
+
+
+<style>
+.tools{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:12px;margin:22px 0 14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:26px}.chips button{padding:8px 16px;border-radius:10px;background:var(--tint);font-weight:500}.chips button[aria-pressed=true]{background:var(--sel);color:var(--onsel)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,265px),1fr));gap:32px 20px}
+.dish{display:flex;flex-direction:column;gap:7px;position:relative}
+.pic{border-radius:16px;aspect-ratio:4/3;width:100%;padding:0;overflow:hidden;display:block;background:var(--tint);margin-bottom:5px}.pic img{width:100%;height:100%;object-fit:cover;transition:transform .5s cubic-bezier(.2,.7,.2,1)}.pic:hover img{transform:scale(1.045)}
+.fav{position:absolute;top:10px;right:10px;width:44px;height:44px;border-radius:50%;background:#fffffff0;display:grid;place-items:center}.fav svg{fill:none;stroke:#121316;stroke-width:1.8}.fav[aria-pressed=true] svg{fill:#dc2f14;stroke:#dc2f14}
+.dish .soft{font-size:14px;line-height:1.4}.buy{display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:4px}.buy b{font-size:19px;letter-spacing:-.02em}
+.qty{display:inline-flex;align-items:center;background:var(--tint);border-radius:12px;font-weight:600}.qty button{width:44px;font-size:20px}.qty span{min-width:22px;text-align:center}
+.add{background:var(--tint);border-radius:12px;padding:8px 18px;font-weight:600}.add:hover{background:var(--red);color:var(--onred)}
+@media(max-width:560px){.tools{grid-template-columns:1fr}.grid{grid-template-columns:1fr 1fr;gap:22px 12px}.dish h3{font-size:16px}.dish>.soft{display:none}.buy{flex-wrap:wrap;gap:6px}.add{width:100%}.pic{border-radius:16px}}
+</style>
+<style>
+.flow{display:flex;gap:4px;border-bottom:1px solid var(--line);padding-block:0;overflow-x:auto}.flow a{color:var(--soft);text-decoration:none;font-weight:600;padding:14px 14px 11px;border-bottom:3px solid transparent;white-space:nowrap}.flow a:first-child{margin-left:-14px}.flow a[aria-current]{color:var(--ink);border-color:var(--red)}
+.pg{padding-top:32px}.ordg{display:grid;grid-template-columns:minmax(0,1fr);gap:40px}.side2{display:none}
+.wh{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;margin-top:10px}.wh a{color:var(--ink);font-weight:600;line-height:44px}
+@media(min-width:1100px){.ordg{grid-template-columns:minmax(0,1fr) 350px}.side2{display:block}.side2>div{position:sticky;top:84px;max-height:calc(100vh - 104px);overflow:auto;border:1px solid var(--line);border-radius:18px;padding:20px;display:grid;gap:16px;align-content:start}.side2 h3{font-size:24px}}
+.ckg{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:48px;margin-top:26px;align-items:start}.ckg .in{padding:0}.ckl{border:1px solid var(--line);border-radius:18px;padding:22px;display:grid;gap:14px;position:sticky;top:84px}.ckl .r{display:flex;justify-content:space-between;gap:14px}
+@media(max-width:900px){.ckg{grid-template-columns:1fr;gap:28px}.ckl{position:static}}
+</style>
+<nav class="flow band" id="flow" aria-label="Шаги заказа" hidden><a href="#menu">Меню</a><a href="#checkout">Оформление</a><a href="#map">Карта полётов</a></nav>
+<section class="band pg" id="menu" data-v="menu" hidden>
+ <div class="ordg"><div><h2>Меню</h2><p class="wh"><span class="soft">Доставим сюда:</span><b id="heroA"></b><a href="#map">Изменить</a></p>
+  <div class="tools"><input id="q" type="search" placeholder="Найти блюдо или продукт" aria-label="Поиск по меню"><select id="sort" aria-label="Порядок"><option value="0">Сначала популярные</option><option value="1">Сначала дешёвые</option><option value="2">Готовятся быстрее</option></select></div>
+  <div class="chips" id="chips"></div>
+  <div class="grid" id="grid"></div>
+  <p class="soft small" style="margin-top:26px">Кухни и цены придуманы для демонстрации, фотографии иллюстративные.</p></div>
+ <aside class="side2" aria-label="Корзина"><div id="cartSide"><h3>Корзина</h3></div></aside></div>
+</section>
+<section class="band pg" id="checkout" data-v="checkout" hidden><h2>Оформление заказа</h2>
+ <div id="ckE" style="margin-top:18px;display:grid;gap:16px;justify-items:start"><p>В корзине пока пусто. Выберите еду, и мы посчитаем рейсы.</p><a class="btn" href="#menu">Перейти в меню</a></div>
+ <div class="ckg" id="ckG"><form class="in" id="form" novalidate>  <div><p class="small soft">Адрес доставки</p><div class="top"><b id="ckA" style="font-size:18px"></b><button type="button" class="btn alt" id="onMap">Изменить на карте</button></div></div>
+  <label>Дом, подъезд, ориентир<input id="fh" placeholder="Например: дом 114, 2-й подъезд"></label><div class="f2"><label>Имя<input id="fn" autocomplete="name"></label><label>Телефон<input id="fp" type="tel" autocomplete="tel" placeholder="+996 555 000 000"></label>
+  <label>Куда опустить коробку<select id="fw"><option>Двор у подъезда</option><option>Балкон</option><option>Крыша</option><option>Парковка</option></select></label><label>Когда<select id="ft"><option value="0">Как можно скорее</option><option value="30">Через 30 минут</option><option value="60">Через час</option></select></label></div>
+  <label>Комментарий<textarea id="fc" rows="2" placeholder="Например: во дворе высокие деревья"></textarea></label>
+  <fieldset><legend>Оплата</legend><label class="opt"><input type="radio" name="pay" id="p1" checked>QR-код на коробке</label><label class="opt"><input type="radio" name="pay" id="p2">Ссылка на телефон</label></fieldset>
+  <p class="err" id="err" role="alert"></p><button class="btn">Заказать и запустить дрон</button><p class="small soft">Демонстрация: деньги не списываются. Имя, телефон и адрес увидит администратор сайта.</p></form><aside class="ckl"><div class="top"><h3 style="font-size:22px">Ваш заказ</h3><a href="#menu" style="color:var(--ink);font-weight:600;line-height:44px">Изменить</a></div><div id="ckL" style="display:grid;gap:10px"></div><div class="sum" id="sum2"></div></aside></div>
+</section>
+
+<style>
+#map{background:var(--dark);color:#fff;--soft:#aeb4be}
+.mh{display:flex;flex-wrap:wrap;gap:12px 30px;justify-content:space-between;align-items:end;margin-bottom:22px}.mh p{max-width:34em;color:var(--soft)}
+.sim{display:grid;grid-template-columns:minmax(0,1fr) 350px;border-radius:20px;overflow:hidden;background:var(--bg);color:var(--ink);--soft:light-dark(#5b606a,#a4aab4)}
+.mw{position:relative;height:620px}.mw canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:crosshair}
+.zoom{position:absolute;right:12px;top:12px;display:grid;gap:6px}.zoom button{width:44px;height:44px;border-radius:12px;background:var(--card);box-shadow:0 2px 10px #0003;font-size:22px;font-weight:600;display:grid;place-items:center}.zoom button[aria-pressed=true]{background:var(--red);color:var(--onred)}
+.wind{position:absolute;left:12px;top:12px;background:var(--card);border-radius:12px;padding:8px 14px 8px 8px;display:flex;gap:8px;align-items:center;font-weight:600;font-size:14px}
+.osm{position:absolute;right:0;bottom:0;background:var(--card);font-size:13px;padding:3px 10px;border-radius:10px 0 0 0;line-height:1.3}.osm a{color:inherit}
+.ctl{position:absolute;left:12px;right:12px;bottom:34px;display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between}
+.seg{display:flex;background:var(--card);border-radius:12px;padding:3px}.seg button{padding:6px 12px;border-radius:9px;font-weight:600;font-size:14px}.seg button[aria-pressed=true]{background:var(--sel);color:var(--onsel)}
+.pan{padding:22px;display:flex;flex-direction:column;gap:16px}
+.eta{font-size:46px;font-weight:700;line-height:1;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.st{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px}.st i{height:5px;border-radius:3px;background:var(--line);overflow:hidden}.st i::before{content:"";display:block;height:100%;width:var(--p,0%);background:var(--red)}
+.tel{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0}.tel dt{font-size:14px;color:var(--soft)}.tel dd{margin:0;font-weight:700;font-size:20px;font-variant-numeric:tabular-nums}
+.tabs{display:flex;flex-wrap:wrap;gap:6px}.tabs button{background:var(--tint);border-radius:10px;padding:6px 12px;font-weight:600;font-size:14px}.tabs button[aria-pressed=true]{background:var(--red);color:var(--onred)}
+.adr{border-top:1.5px solid var(--line);padding-top:16px;display:grid;gap:10px;margin-top:auto}.two{display:grid;grid-template-columns:minmax(0,1fr) 88px;gap:8px}
+@media(max-width:940px){.sim{grid-template-columns:1fr}.mw{height:min(560px,76vh)}}
+@media(max-width:480px){.seg button{padding:6px 9px}}
+</style>
+<section class="band" id="map" data-v="map" hidden>
+  <div class="mh"><h2>Карта полётов</h2><p>Коснитесь карты, чтобы поставить точку доставки, или дрона, чтобы увидеть его приборы. Карта Бишкека настоящая, со всеми окраинами, кухни и полёты смоделированы, зоны облёта условные. У каждой кухни три точки, вылетает ближайшая.</p><a class="btn" id="backC" href="#checkout" hidden>Вернуться к оформлению</a></div>
+  <div class="sim">
+    <div class="mw"><canvas id="cv" role="img" aria-label="Карта Бишкека с дронами, кухнями и запретными зонами"></canvas>
+      <div class="wind"><svg width="30" height="30" viewBox="-15 -15 30 30" aria-hidden="true"><g id="arr"><path d="M-10 0H8M2-6 9 0 2 6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g></svg><span id="windT"></span></div>
+      <div class="zoom"><button id="zi" aria-label="Приблизить">+</button><button id="zo" aria-label="Отдалить">−</button><button id="za" aria-label="Показать весь город"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"><path d="M2 7V2h5M15 2h5v5M20 15v5h-5M7 20H2v-5"/></svg></button><button id="fol" aria-label="Следить за дроном" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2.200"><circle cx="11" cy="11" r="6"/><path d="M11 1v5M11 16v5M1 11h5M16 11h5"/></svg></button></div>
+      <p class="osm">Карта: © <a href="https://www.openstreetmap.org/copyright">участники OpenStreetMap</a>, ODbL, стиль <a href="https://www.openstreetmap.fr">OSM France</a></p><div class="ctl"><div class="seg" id="wx" role="group" aria-label="Погода"></div><div class="seg" id="spd" role="group" aria-label="Скорость времени"></div></div>
+    </div>
+    <div class="pan">
+      <div class="tabs" id="tabs"></div>
+      <div><p class="soft small" id="who"></p><h3 id="stage" style="margin:4px 0 12px"></h3><div class="eta" id="eta"></div><p class="small soft" id="etaS" style="margin-top:6px"></p></div>
+      <div class="st" id="bars"></div>
+      <dl class="tel"><div><dt>Высота</dt><dd id="tA"></dd></div><div><dt>Скорость</dt><dd id="tV"></dd></div><div><dt>Заряд</dt><dd id="tB"></dd></div><div><dt>До точки</dt><dd id="tD"></dd></div></dl>
+      <button class="btn alt" id="cancel" hidden>Отменить заказ</button>
+      <div class="adr"><b>Куда доставить</b><p id="adrN" style="font-weight:600"></p><select id="street" aria-label="Известные места Бишкека"></select><p class="small soft" id="adrT"></p></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:22px;margin:30px 0 56px;padding:0;list-style:none}.steps figure{margin:0 0 16px;border-radius:16px;aspect-ratio:4/3;overflow:hidden;background:linear-gradient(#cfdbe8,#f0e4da);display:grid;place-items:center;position:relative}.steps figure>img{width:100%;height:100%;object-fit:cover}.steps .r{object-fit:contain!important;padding:7%}.steps svg{position:absolute;inset:0;width:100%;height:100%}.steps h3{margin-bottom:6px}.steps p{color:var(--soft)}
+.lim{display:grid;grid-template-columns:repeat(4,1fr);gap:22px;color:var(--soft)}.lim div{border-top:1px solid var(--line);padding-top:16px}.lim b{display:block;font-size:clamp(28px,3.4vw,42px);line-height:1.1;letter-spacing:-.04em;color:var(--ink);margin-bottom:4px}
+@media(max-width:800px){.steps,.lim{grid-template-columns:1fr 1fr}}
+@media(max-width:400px){.steps{grid-template-columns:1fr}}
+#faq{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:30px}@media(max-width:800px){#faq{grid-template-columns:1fr}}
+details{border-bottom:1.5px solid var(--line)}summary{cursor:pointer;font-weight:700;font-size:18px;padding:16px 0}details p{padding:0 0 18px;max-width:62ch}
+footer{background:var(--dark);color:#fff;display:flex;flex-wrap:wrap;gap:20px 50px;justify-content:space-between;align-items:center}footer a{color:#fff;margin-right:18px;line-height:44px}footer p,footer details{color:#aeb4be;max-width:40em;font-size:14px}
+</style>
+
+
+</main>
+<footer class="band" style="padding-block:30px"><div><a href="#menu">Заказать еду</a><a href="#map">Карта</a><a href="#how">Как летаем</a><a href="#faq">Вопросы</a></div><p>Подлёт — демонстрационный сайт. <span id="lPro">Промокод для пробы: ВЗЛЁТ, скидка 15%.</span></p><details class="cr"><summary>Авторы фотографий и лицензии</summary><p>Фотографии с Викисклада, кадрированы, цвет изменён; изменённые версии доступны на тех же условиях. <a href="https://commons.wikimedia.org/wiki/File:Uzbek_samsa_in_Vienna,_Austria.jpg">Самса</a>, Nurken, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>; <a href="https://commons.wikimedia.org/wiki/File:Farg%27onacha_osh.jpg">Плов</a>, UzbekistanWikiEditor, <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a>; <a href="https://commons.wikimedia.org/wiki/File:%D0%9B%D0%B0%D0%B3%D0%BC%D0%B0%D0%BD.jpg">Лагман</a>, Армен Авакян, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>; <a href="https://commons.wikimedia.org/wiki/File:Manty_(3968046229).jpg">Манты</a>, Peretz Partensky, <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a>; <a href="https://commons.wikimedia.org/wiki/File:Cheeseburger_with_onions_at_Hatfield_Heath_Festival_2017.jpg">Чизбургер</a>, Acabashi, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>; <a href="https://commons.wikimedia.org/wiki/File:Fried_chicken_Burger_in_Milan,_Italy.jpg">Чикенбургер</a>, Pava, <a href="https://creativecommons.org/licenses/by-sa/3.0/it/">CC BY-SA 3.0 IT</a>; <a href="https://commons.wikimedia.org/wiki/File:Plate_of_chips_at_the_Chalet_Cafe,_Cowfold,_West_Sussex,_England.jpg">Картофель</a>, Acabashi, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>; <a href="https://commons.wikimedia.org/wiki/File:Eq_it-na_pizza-margherita_sep2005_sml.jpg">Маргарита</a>, Valerio Capello, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>; <a href="https://commons.wikimedia.org/wiki/File:Gabacool_Provisions_-_July_2024_-_Sarah_Stierch_09.jpg">Пепперони</a>, Missvain, <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a>; <a href="https://commons.wikimedia.org/wiki/File:Pizza_quattro_formaggi_at_restaurant,_Chalk_Farm_Road,_London.jpg">Четыре сыра</a>, Ewan Munro, <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a>; <a href="https://commons.wikimedia.org/wiki/File:Philadelphia_rolls.jpg">Филадельфия</a>, JJonahJackalope, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>; <a href="https://commons.wikimedia.org/wiki/File:4_kind_of_makizushi.jpg">Ассорти роллов</a>, M0tty, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>; <a href="https://commons.wikimedia.org/wiki/File:Ramen_Jump_002.jpg">Рамен</a>, Ocdp, <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a>; <a href="https://commons.wikimedia.org/wiki/File:Salmon_%26_Tuna_Poke_Bowl_(M)_with_Spicy_Mayo_sauce_-_Kitokito_2025-04-25.jpg">Поке</a>, Andy Li, <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a>; <a href="https://commons.wikimedia.org/wiki/File:2023_Sernik_polski_(1).jpg">Чизкейк</a>, Jacek Halicki, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>; <a href="https://commons.wikimedia.org/wiki/File:Honey_cake_Medovik.jpg">Медовик</a>, insatiablemunch, <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>; <a href="https://commons.wikimedia.org/wiki/File:%D0%91%D0%B8%D1%88%D0%BA%D0%B5%D0%BA,_%D0%BC%D1%8D%D1%80%D0%B8%D1%8F_%D1%81%D0%B2%D0%B5%D1%80%D1%85%D1%83.jpg">Бишкек на первом экране</a>, Nikolai Bulykin, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Дрон, чай и лимонад — 3D-рендер.</p></details></footer>
+
+<style>
+.cr{flex:1 1 100%;border:0;font-size:14px}.cr summary{font-size:14px;font-weight:500;padding:6px 0}.cr p{max-width:none}.cr a{margin:0;line-height:inherit;color:#dfe2e7}
+dialog{border:0;padding:0;background:var(--bg);color:var(--ink);max-width:none;max-height:none}dialog::backdrop{background:#0b0d10b8}
+dialog.side{margin:0 0 0 auto;width:min(460px,100vw);height:100%}dialog.mid{margin:auto;width:min(720px,calc(100vw - 24px));max-height:calc(100% - 24px);border-radius:20px;overflow:auto}
+.in{padding:22px;display:grid;gap:16px;align-content:start}.top{display:flex;justify-content:space-between;align-items:center;gap:12px}.top h2{font-size:28px}.x{width:44px;height:44px;font-size:26px;line-height:1;border-radius:12px;background:var(--tint);flex:none}
+.li{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:12px;align-items:center}.li>img{width:72px;height:54px;border-radius:10px;object-fit:cover}.kt{font-weight:700;display:flex;justify-content:space-between;gap:10px;border-bottom:1.5px solid var(--line);padding-bottom:6px}
+.sum{display:grid;gap:6px}.sum div{display:flex;justify-content:space-between}.sum .t{font-weight:700;font-size:22px}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:520px){.f2{grid-template-columns:1fr}}
+.opt{display:flex;align-items:center;gap:10px;font-size:16px;font-weight:500;min-height:44px}.opt input{width:20px;height:20px;min-height:0;accent-color:var(--red);flex:none}.opt span{margin-left:auto;color:var(--soft)}
+fieldset{border:0;padding:0;margin:0}legend{font-weight:600;font-size:14px;padding:0}.err{color:var(--red);font-weight:600;font-size:14px}
+#toast{border:1px solid #ffffff33;position:fixed;inset:auto auto 22px 50%;margin:0;pointer-events:none;transform:translate(-50%,150%);background:var(--ink);color:var(--bg);padding:13px 20px;border-radius:14px;font-weight:600;z-index:50;transition:transform .25s;width:max-content;max-width:calc(100vw - 32px);visibility:hidden}#toast.on{transform:translate(-50%,0);visibility:visible}
+</style>
+<dialog class="mid" id="dDish" aria-label="Блюдо"><div class="in" id="dishIn"></div></dialog>
+<dialog class="side" id="dCart" aria-label="Корзина"><div class="in"><div class="top"><h2>Корзина</h2><button class="x" data-x aria-label="Закрыть">×</button></div><div id="cartBox" class="in" style="padding:0"><div id="cartIn" class="in" style="padding:0"></div>
+  <div id="promoBox"><label>Промокод<span class="two" style="grid-template-columns:minmax(0,1fr) auto"><input id="promo" autocomplete="off"><button class="btn alt" id="promoB">Применить</button></span></label><p class="small" id="promoT" style="margin-top:6px"></p></div>
+  <div class="sum" id="sum"></div><button class="btn" id="toCheck">Оформить заказ</button></div></div></dialog>
+
+<dialog class="side" id="dOrd" aria-label="Мои заказы"><div class="in"><div class="top"><h2>Мои заказы</h2><button class="x" data-x aria-label="Закрыть">×</button></div><div class="in" style="padding:0;gap:24px" id="ordIn"></div></div></dialog>
+<style>
+.adm{width:100vw;height:100%;overflow:auto;border:0;background:var(--bg)}
+.ah{position:sticky;top:0;z-index:3;background:var(--bg);border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;padding:12px max(16px,calc((100vw - 1280px)/2))}.ah h2{font-size:22px;margin-right:auto}
+.ab{padding:22px max(16px,calc((100vw - 1280px)/2)) 60px;display:grid;gap:22px}.tb{display:flex;gap:4px;background:var(--tint);border-radius:12px;padding:4px}.tb button{padding:6px 14px;border-radius:9px;font-weight:600;min-height:40px}.tb button[aria-pressed=true]{background:var(--sel);color:var(--onsel)}
+.kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:22px}.kpi div{border-top:1px solid var(--line);padding-top:12px;color:var(--soft);font-size:14px}.kpi b{display:block;font-size:30px;letter-spacing:-.03em;line-height:1.15;color:var(--ink)}
+.at{display:flex;flex-wrap:wrap;gap:10px}.at input{flex:1 1 220px;width:auto}.at select{width:auto}
+.ar{display:grid;grid-template-columns:minmax(190px,1.7fr) 104px 104px 104px 74px 66px minmax(190px,1.6fr) 96px;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}.ar.hd{color:var(--soft);font-size:14px;padding:0 0 8px}.ar.off .nm{opacity:.55}
+.nm{display:flex;gap:12px;align-items:center;font-weight:600;line-height:1.25;text-align:left;padding:0}.nm img{width:64px;height:48px;object-fit:cover;border-radius:8px;flex:none}.nm small{display:block;font-weight:400;color:var(--soft);font-size:13px}
+.ar label{font-size:13px;color:var(--soft);font-weight:500}.ar label span{display:none}.ar input{min-height:44px;padding:8px 10px;font-weight:600;color:var(--ink)}
+.v small{display:none}.v{font-weight:600;font-variant-numeric:tabular-nums}.ad{font-size:14px;line-height:1.35;display:grid;gap:6px;justify-items:start}.ad b{font-size:15px}.ad.low b,.ad.high b{color:var(--red)}.ad button{background:var(--sel);color:var(--onsel);border-radius:10px;padding:6px 12px;font-weight:600;min-height:40px}
+.ac button{background:var(--tint);border-radius:10px;padding:6px 10px;font-weight:600;width:100%;font-size:14px}
+.set{display:grid;grid-template-columns:repeat(3,1fr);gap:16px 20px}.set small,.hint{font-weight:400;color:var(--soft);font-size:13px;line-height:1.35}
+.xr{display:grid;grid-template-columns:minmax(0,1fr) 92px 92px 44px;gap:8px;margin-top:8px}.lg{border-bottom:1px solid var(--line);padding:10px 0;display:flex;gap:14px;flex-wrap:wrap}.lg time{color:var(--soft);min-width:130px}
+@media(max-width:1060px){.ar.hd{display:none}.ar{grid-template-columns:repeat(3,1fr);align-items:end;padding:16px 0}.ar .nm,.ar .ad,.ar .ac{grid-column:1/-1}.ar label span,.v small{display:block;font-size:13px;color:var(--soft);font-weight:500}.kpi{grid-template-columns:1fr 1fr}.set{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.set{grid-template-columns:1fr}.tb{width:100%;order:3}.ah h2{font-size:19px}.tb{overflow-x:auto}.tb button{flex:1 0 auto;padding:6px 10px;font-size:14px;white-space:nowrap}.kpi b{font-size:24px}.xr{grid-template-columns:1fr 1fr 44px}.xr input:first-child{grid-column:1/-1}}
+.cr2{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1.6fr) 90px 120px 130px 104px;gap:8px 20px;padding:14px 0;border-bottom:1px solid var(--line);align-items:center}.cr2>div{overflow-wrap:anywhere;line-height:1.35}.cr2 b{font-size:17px}.cr2 small{display:none;color:var(--soft);font-size:13px}.cr2 a{color:inherit;display:inline-flex;min-height:32px;align-items:center}.cr2 button{background:var(--tint);border-radius:10px;padding:6px 12px;font-weight:600;font-size:14px}.cr2.hd{color:var(--soft);font-size:14px;padding:0 0 8px}.tg{font-size:13px;font-weight:600;color:var(--red)}
+@media(max-width:900px){.cr2.hd{display:none}.cr2{grid-template-columns:repeat(3,1fr)}.cr2 small{display:block}.cr2 .w{grid-column:1/-1}.cr2 button{width:100%}}
+.or{display:grid;grid-template-columns:150px minmax(0,1.1fr) minmax(0,1.5fr) 170px;gap:8px 24px;padding:18px 0;border-bottom:1px solid var(--line)}.or>div{display:grid;gap:4px;align-content:start;overflow-wrap:anywhere}.or b{font-size:17px}.or a{color:inherit;display:inline-flex;align-items:center;min-height:32px}.or .st{font-weight:600}.or .st.a{color:var(--red)}.or button{background:var(--tint);border-radius:10px;padding:6px 12px;font-weight:600;font-size:14px;min-height:44px}
+@media(max-width:900px){.or{grid-template-columns:1fr 1fr}.or .w{grid-column:1/-1}}
+</style>
+<dialog class="adm keep" id="dAdm" aria-label="Кабинет администратора">
+  <div class="ah"><h2>Кабинет администратора</h2><div class="tb" id="admT" role="group" aria-label="Разделы"></div><button class="x" data-x aria-label="Закрыть кабинет">×</button></div>
+  <div class="ab" id="admM"><p id="admMsg"></p></div>
+  <div class="ab" id="admA" hidden>
+    <div class="kpi" id="kpi"></div>
+    <section id="s3"><div class="at"><input id="oq" type="search" placeholder="Номер, имя, телефон или адрес" aria-label="Найти заказ"><select id="os" aria-label="Какие заказы показать"><option value="">Все заказы</option><option value="a">Активные</option><option>Доставлен</option><option>Отменён</option></select></div><div id="ol" style="margin-top:14px"></div></section>
+    <section id="s4" hidden><div class="at"><input id="cq" type="search" placeholder="Имя, телефон, адрес или заметка" aria-label="Найти клиента"><select id="cs" aria-label="Порядок"><option value="0">Сначала недавние</option><option value="1">Больше всего потратили</option><option value="2">Больше всего заказов</option></select><select id="cf" aria-label="Каких клиентов показать"><option value="">Все клиенты</option><option value="r">Заказывали 3 раза и больше</option><option value="v">VIP</option><option value="b">Проблемные</option></select><button class="btn" id="cNew">Добавить клиента</button></div><div id="cl" style="margin-top:14px"></div></section>
+    <section id="s0" hidden><div class="at"><input id="aq" type="search" placeholder="Найти товар" aria-label="Найти товар"><select id="af" aria-label="Какие товары показать"><option value="0">Все товары</option><option value="1">Цена требует внимания</option><option value="2">Снятые и удалённые</option></select><button class="btn alt" id="aAll"></button><button class="btn" id="aNew">Добавить товар</button></div>
+      <div id="al" style="margin-top:18px"></div><p class="hint" style="margin-top:14px">Прогноз прибыли примерный: он исходит из чувствительности спроса в настройках. Рыночную цену вписываете вы, по меню конкурентов.</p></section>
+    <section id="s1" hidden><form id="sf" style="display:grid;gap:22px"><h3>Правила цен</h3><div class="set" id="set1"></div><label class="opt"><input type="checkbox" id="c_auto">Автоматически подтягивать цены в коридор, когда меняется себестоимость или открыт кабинет</label><h3>Доставка и скидка</h3><div class="set" id="set2"></div><h3>Вход</h3><div class="set"><label>Новый ПИН-код<input id="c_pin" type="password" inputmode="numeric" autocomplete="new-password" maxlength="12"><small>От 4 до 12 цифр. Оставьте пустым, чтобы не менять</small></label></div><h3>Кухни</h3><div class="set" id="set3"></div><div><button class="btn">Сохранить настройки</button></div></form></section>
+    <section id="s2" hidden><div id="lg"></div></section>
+  </div>
+</dialog>
+<dialog class="mid keep" id="dEd" aria-label="Товар"><form class="in" id="ef" novalidate><div class="top"><h2 id="eT"></h2><button type="button" class="x" id="eX" aria-label="Закрыть без сохранения">×</button></div>
+  <div class="f2"><div style="display:grid;gap:10px;align-content:start"><div class="pic" id="ePic"></div><label id="eUp" hidden>Фото товара<input type="file" id="eFile" accept="image/png,image/jpeg,image/webp"></label></div>
+  <div style="display:grid;gap:12px;align-content:start"><label>Название<input id="e_n" maxlength="80"></label><label>Кухня<select id="e_k"></select></label><label>Состав и описание<textarea id="e_t" rows="3" maxlength="300"></textarea></label></div></div>
+  <div class="set"><label>Цена, сом<input id="e_p" type="number" min="1" inputmode="numeric"></label><label>Себестоимость, сом<input id="e_c" type="number" min="0" inputmode="numeric"></label><label>Цена на рынке, сом<input id="e_mk" type="number" min="0" inputmode="numeric" placeholder="не указана"></label><label>Вес порции, г<input id="e_w" type="number" min="1" max="2500" inputmode="numeric"></label><label>Готовится, мин<input id="e_m" type="number" min="1" max="120" inputmode="numeric"></label></div>
+  <div class="ad" id="eAd"></div>
+  <fieldset><legend>Добавки: название, цена в сомах, вес в граммах</legend><div id="eXs"></div><button type="button" class="btn alt" id="eAdd" style="margin-top:10px">Добавить добавку</button></fieldset>
+  <label class="opt"><input type="checkbox" id="e_hid">Снять с продажи (стоп-лист)</label>
+  <p class="err" id="eErr" role="alert"></p><div class="at"><button class="btn" id="eSave">Сохранить</button><button type="button" class="btn alt" id="eDel">Удалить товар</button></div></form></dialog>
+<dialog class="mid keep" id="dCl" aria-label="Клиент"><form class="in" id="cfm" novalidate><div class="top"><h2 id="kT"></h2><button type="button" class="x" data-x aria-label="Закрыть без сохранения">×</button></div><div class="f2"><label>Имя<input id="k_n" maxlength="80"></label><label>Телефон<input id="k_p" type="tel" maxlength="24" placeholder="+996 555 000 000"></label></div><label>Статус<select id="k_g"><option value="">Обычный</option><option value="v">VIP</option><option value="b">Проблемный</option></select></label><label>Заметка<textarea id="k_c" rows="3" maxlength="500" placeholder="Например: просит звонить заранее"></textarea></label><div id="kI" style="display:grid;gap:12px"></div><p class="err" id="kE" role="alert"></p><div class="at"><button class="btn" id="kS">Сохранить</button><button type="button" class="btn alt" id="kD">Удалить данные клиента</button></div></form></dialog>
+<dialog class="mid keep" id="dPin" aria-label="Вход в кабинет" style="max-width:400px"><form class="in" id="pf" novalidate><div class="top"><h2 style="font-size:26px">Вход в кабинет</h2><button type="button" class="x" data-x aria-label="Закрыть">×</button></div><label>ПИН-код<input id="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="12"></label><p class="err" id="pinE" role="alert"></p><button class="btn">Войти</button></form></dialog>
+<dialog class="mid keep" id="dAsk" aria-label="Подтверждение"><div class="in"><h2 id="qT" style="font-size:26px"></h2><div id="qB"></div><div class="at"><button class="btn" id="qY"></button><button class="btn alt" data-x>Отмена</button></div></div></dialog>
+<div id="toast" role="status" popover="manual"></div>
+
+<script>
+{
+const $=i=>document.getElementById(i),som=n=>Math.round(n).toLocaleString('ru-RU')+' сом',kg=n=>n.toLocaleString('ru-RU',{maximumFractionDigits:2})+' кг';
+const pl=(n,a,b,c)=>n+' '+(n%10==1&&n%100!=11?a:n%10>1&&n%10<5&&(n%100<10||n%100>20)?b:c);
+let seed=11;const R=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
+
+const svg=d=>`<img src="${d.img?'/_blob/'+d.img:d.id>=0&&d.id<18?'img/'+d.id+'.webp':'img/topn.webp'}" width="800" height="600" alt="" loading="lazy">`;
+
+/* ---------- Кухни и меню ---------- */
+const K=[{n:'Тандырная',x:347,y:357,c:'#d92c14'},{n:'Булка и котлета',x:678,y:549,c:'#8a4a22'},{n:'Печь на углу',x:998,y:239,c:'#b0156b'},{n:'Тихая волна',x:1054,y:819,c:'#0b6f8c'},{n:'Сладкий цех',x:1342,y:673,c:'#6a2bb0'}];
+const X={hot:[['Острый соус',30,.03],['Зелень и лук',25,.03]],b:[['Двойная котлета',140,.12],['Бекон',80,.04],['Без лука',0,0]],p:[['Сырный борт',120,.12],['Больше сыра',90,.08]],s:[['Имбирь и васаби',30,.03],['Соевый соус',20,.03]],d:[['Ягодный соус',50,.04]],c:[['Без льда',0,0],['Мята',15,0]]};
+const D=[
+['Самса с говядиной',0,130,.2,14,'Слоёное тесто, рубленая говядина, лук, кунжут',X.hot,9],
+['Плов в казане',0,320,.45,12,'Рис, говядина, жёлтая морковь, зира',X.hot,10],
+['Лагман',0,340,.6,13,'Тянутая лапша, говядина, томаты, перец, зелень',X.hot,8],
+['Манты',0,290,.4,18,'Пять штук на пару: говядина, лук, зелень',X.hot,7],
+['Чизбургер',1,350,.32,10,'Говяжья котлета, чеддер, тушёный лук',X.b,10],
+['Чикенбургер',1,320,.3,10,'Хрустящая курица, салат, соус, булочка с кунжутом',X.b,6],
+['Жареный картофель',1,150,.18,6,'Крупные ломтики картофеля, морская соль',[['Сырный соус',40,.04]],7],
+['Маргарита',2,420,.5,12,'Томаты, моцарелла, базилик, тесто 48 часов',X.p,9],
+['Пепперони с песто',2,490,.55,12,'Пепперони, моцарелла, томаты, соус песто',X.p,10],
+['Четыре сыра',2,520,.52,12,'Моцарелла, горгонзола, пармезан, козий сыр',X.p,6],
+['Филадельфия',3,480,.28,11,'Лосось, сливочный сыр, авокадо, рис, кунжут',X.s,9],
+['Ассорти роллов',3,510,.3,15,'Лосось, курица, тунец, авокадо, сливочный сыр',X.s,6],
+['Рамен с яйцом',3,390,.65,12,'Лапша, мясной рулет, маринованное яйцо, сыр',X.hot,8],
+['Поке с лососем и тунцом',3,430,.42,8,'Лосось, тунец, авокадо, эдамаме, огурец, рис',X.s,5],
+['Чизкейк',4,240,.16,4,'Сливочный сыр, изюм, песочная основа',X.d,7],
+['Медовик',4,220,.17,4,'Медовые коржи, сметанный крем, голубика',X.d,8],
+['Облепиховый чай',4,140,.4,5,'Облепиха, мёд, апельсин',X.c,6],
+['Лимонад с мятой',4,130,.42,4,'Лимон, мята, содовая, лёд',X.c,7]
+].map((d,i)=>({id:i,n:d[0],k:d[1],p:d[2],w:d[3],m:d[4],t:d[5],x:d[6],pop:d[7]}));
+
+/* ---------- Состояние ---------- */
+const KEY='podlet-1';
+let S={cart:[],fav:[],orders:[],promo:'',addr:null,wx:0,sp:20,no:1041,f:{},menu:{},conf:null};
+const load=d=>{if(d&&Array.isArray(d.cart)&&Array.isArray(d.orders))S={...S,...d}};
+try{load(JSON.parse(localStorage.getItem(KEY)))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+/* Меню и настройки: исходные плюс правки администратора из базы */
+const BASE=D.map(d=>({...d})),C0={fee:90,free:1500,code:'ВЗЛЁТ',pct:15,tgt:62,min:50,tol:10,step:15,pack:15,el:1.2,auto:false},KN=K.map(k=>k.n);let C={...C0};
+const num=(v,lo,hi,d)=>{v=v===''||v==null?NaN:+v;return Number.isFinite(v)?Math.min(hi,Math.max(lo,v)):d},norm=t=>String(t||'').trim().toUpperCase().replace(/Ё/g,'Е'),promoOn=()=>S.promo&&C.code&&norm(S.promo)==norm(C.code);
+const mix=(id,o,b)=>({id,n:String(o.n??b.n).slice(0,80),k:Math.round(num(o.k,0,K.length-1,b.k)),p:num(o.p,1,1e5,b.p),w:num(o.w,.001,2.5,b.w),m:num(o.m,1,120,b.m),t:String(o.t??b.t).slice(0,300),x:Array.isArray(o.x)?o.x.slice(0,12).map(x=>[String(x?.n??'').slice(0,40),num(x?.p,0,1e5,0),num(x?.w,0,2.5,0)]):b.x,pop:num(o.pop,0,10,b.pop),hid:!!o.hid,del:!!o.del,img:/^[\w.-]+$/.test(o.img||'')?o.img:''});
+const setMenu=m=>{S.menu=m;D.length=0;BASE.forEach(b=>D[b.id]=mix(b.id,m['d'+b.id]||{},b));for(const k in m){const id=+k.slice(1);if(Number.isInteger(id)&&id>=BASE.length&&id<1e5)D[id]=mix(id,m[k],{n:'Товар',k:0,p:100,w:.3,m:10,t:'',x:[],pop:5})}const n=S.cart.length;S.cart=S.cart.filter(c=>D[c.id]&&!D[c.id].hid&&!D[c.id].del).map(c=>({...c,o:c.o.filter(i=>D[c.id].x[i])}));if(S.cart.length<n)toast('Часть блюд снята с продажи, корзина обновлена')};
+const setConf=o=>{o=o||{};S.conf=o;C={fee:num(o.fee,0,5000,C0.fee),free:num(o.free,0,1e5,C0.free),code:String(o.code??C0.code).slice(0,20),pct:num(o.pct,0,90,C0.pct),tgt:num(o.tgt,10,90,C0.tgt),min:num(o.min,0,85,C0.min),tol:num(o.tol,0,50,C0.tol),step:num(o.step,1,50,C0.step),pack:num(o.pack,0,500,C0.pack),el:num(o.el,0,5,C0.el),auto:!!o.auto};K.forEach((k,i)=>k.n=String(o.kn?.[i]||KN[i]).slice(0,40));$('lFee').textContent=som(C.fee);$('lFree').textContent='рейс, бесплатно от '+som(C.free);$('lPro').textContent=C.code?'Промокод для пробы: '+C.code+', скидка '+C.pct+'%.':''};
+let tt;const toast=t=>{$('toast').textContent=t;try{$('toast').hidePopover();$('toast').showPopover()}catch(e){}$('toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('on'),3400)};
+
+/* ---------- Бишкек ----------
+Подложка: OpenStreetMap, 4 на 4 листа по 1290×790 точек, 1,75 м в точке. Мир: 1600×980 единиц.
+Улицы: точки [лист, x, y] сняты с той же карты; лист = ряд и колонка, x и y в кадре 1360×880.
+Листы от 100: окраины, 3,5 м в точке, 9 рядов по 5. Начало координат осталось у центрального снимка, поэтому город уходит и в минус. */
+const PX=5160/1600,M=9033/1600,CH=3160/PX,X0=-1600,X1=2400,Y0=-2*CH,Y1=2.5*CH;
+const at0=(f,x,y)=>f>99?[X0+((f%10)*1290+x-62)/1290*800,Y0+(Math.floor((f-100)/10)*790+y-58)/790*CH/2]:[((f%10)*1290+x-62)/PX,(Math.floor(f/10)*790+y-58)/PX];
+const ST=[
+['пр. Жибек Жолу','0,510,718 0,695,722 0,930,688 0,1060,658 0,1360,655 1,160,712 1,500,700 1,770,722 1,1120,738 1,1360,700 2,340,690 2,540,660 2,760,640 2,1030,605 2,1360,535 3,350,455 3,550,432 3,750,420 3,1000,422 3,1360,430|144,62,243 144,580,333 144,1030,482 144,1360,620'],
+['ул. Фрунзе','11,100,30 11,355,47 11,760,75 11,1110,100 11,1360,137 12,280,140 12,640,138 12,1250,125 13,150,192 13,460,192 13,610,178 13,620,234 13,1290,268'],
+['пр. Чуй','10,62,436 10,420,365 10,700,300 10,830,318 10,1000,328 10,1360,350 11,370,372 11,735,395 11,1095,420 11,1360,437 12,400,446 12,540,455 12,700,464 12,1100,483 12,1360,493 13,430,495 13,1360,495|140,62,750 140,760,707 140,970,690 140,1360,665 141,210,660 141,420,692 141,700,703 141,900,690 141,1360,640|144,62,670 144,430,682 144,530,690 144,770,740 144,850,765'],
+['ул. Киевская','10,860,430 10,1030,410 10,1360,435 11,360,455 11,740,480 11,1090,502 11,1360,512 12,270,522 12,530,533 12,800,550'],
+['ул. Токтогула','10,1040,665 10,1150,578 10,1360,588 11,320,610 11,725,636 11,1080,662 11,1360,675 12,270,681 12,520,692 12,780,708 12,1100,733 12,1240,735'],
+['ул. Московская','10,400,678 10,600,655 10,870,630 10,1040,668 10,1220,742 10,1360,750 11,380,778 11,710,800 11,1080,825 11,1360,838 12,250,848 22,520,72 22,770,86 22,1110,100'],
+['ул. Боконбаева','20,1140,112 20,1360,124 21,370,148 21,690,175 21,850,182 21,1080,197 21,1360,210 22,240,215 22,520,235 22,770,246 22,1000,260'],
+['ул. Льва Толстого','20,62,370 20,330,357 20,680,335 20,900,320 20,1140,308 20,1360,265 21,110,240 21,210,232 21,440,285 21,690,340 21,890,395 21,1030,462 21,1200,472 21,1360,480 22,350,495 22,430,484 22,600,495 22,750,470 22,980,395 22,1200,325 22,1360,280 23,250,250 23,420,220 23,730,180 23,930,225 23,1360,240|151,520,297 151,640,275 151,870,238 151,1080,210 151,1360,215'],
+['ул. Горького','21,680,815 21,920,822 21,1360,840 32,470,70 32,760,85 32,1090,102 32,1360,112 33,250,118 33,590,118 33,850,118 33,1000,160 33,1360,148'],
+['ул. Гагарина','30,80,385 30,200,372 30,640,388 30,860,393 30,1360,395 31,410,395 31,415,435 31,650,442|150,1110,580 151,62,580 151,360,580 151,550,595 151,800,600 151,1360,612'],
+['ул. Медерова','31,550,80 31,930,205 31,1170,305 31,1250,340 31,1360,345 32,300,357 32,750,385 32,1180,408 32,1360,365 33,265,315'],
+['ул. Скрябина','32,62,497 32,440,517 32,740,548 32,1060,460 32,1290,390'],
+['ул. Айни','30,1070,608 30,1360,615 31,100,602 31,910,625'],
+['ул. Салиева','3,10,775 3,590,738 3,1310,690'],
+['ул. Айдарбекова','1,105,58 1,175,650 11,170,58 11,140,440 11,105,848 21,115,58 21,105,230|122,565,60 122,600,330 122,650,720 132,685,58 132,705,480 132,725,800'],
+['пр. Манаса','1,775,722 11,765,58 11,745,330 11,725,620 11,700,848 21,690,300 21,685,330'],
+['пр. Чынгыза Айтматова','21,685,330 21,680,650 21,670,848 31,650,440 31,625,848|162,992,60 162,970,560 162,960,848 172,945,580'],
+['ул. Турусбекова','1,590,58 1,580,680 11,600,58 11,565,480 11,535,848 21,540,150'],
+['ул. Исанова','1,925,735 11,920,100 11,895,400 11,865,820 21,845,350'],
+['ул. Тоголока Молдо','1,1165,58 1,1150,180 1,1120,700 11,1115,58 11,1105,250 11,1090,500 11,1070,830'],
+['ул. Панфилова','12,72,130 12,30,600 21,1300,100 21,1280,450 21,1275,840 31,1268,320'],
+['ул. Раззакова','12,215,210 12,200,430 12,185,640 22,180,58 22,155,370'],
+['бул. Эркиндик','2,330,700 2,320,848 12,305,400 12,280,848 22,262,390'],
+['ул. Абдрахманова','2,525,58 2,535,400 2,540,848 12,535,440 12,520,848 22,505,420 22,490,640 22,470,848 32,440,420 32,400,848|123,420,58 123,415,120 123,260,330 123,255,460 123,305,650 123,305,848 133,318,400 133,295,800|163,235,60 163,215,400 163,200,570 163,185,740|172,1265,60 172,1110,500 172,1040,575'],
+['ул. Шопокова','2,710,330 2,700,848 12,700,460 12,685,848 22,665,415'],
+['ул. Ибраимова','2,765,640 2,790,800 12,795,460 12,775,848 22,765,480 22,765,690|123,655,20 123,590,170 123,545,430 123,520,580'],
+['ул. Суюмбаева','2,1045,620 2,1055,848 12,1085,400 12,1110,848 22,1110,100'],
+['ул. Курманжан Датка','3,290,58 3,300,170 3,375,560 3,420,848 13,460,300 13,425,470 13,410,848 23,400,640 23,410,800 33,340,160 33,280,340 33,305,660 33,365,848|123,1025,130 123,870,450 123,720,848 133,735,58 133,780,450 133,820,800'],
+['пр. Юнусалиева','32,1090,100 32,1080,460 32,1055,848|163,560,60 163,540,500 163,565,640'],
+['ул. Жукеева-Пудовкина','32,765,90 32,750,400 32,725,848|163,390,60 163,375,250 163,350,600 163,300,680'],
+['ул. Осмонкула','2,1255,58 2,1290,300 2,1330,530 3,75,610 3,10,770 12,1245,125 12,1125,310 12,1185,485|133,665,440 133,650,600 133,655,848'],
+['ул. Кулиева','0,1125,670 0,1125,848 10,1105,330 10,1070,540 10,1115,650 10,1125,848 20,1140,300'],
+['ул. Усенгазы Асаналиева','20,1140,300 20,1120,600 20,1090,848 30,1065,370'],
+['ул. Садырбаева','20,672,340 20,695,700 30,695,60 30,655,200 30,640,400 30,728,848|162,385,60 162,415,150 162,460,540 162,465,848 172,500,200 172,600,520 172,700,740'],
+['ул. Бакаева','20,1265,310 21,62,440 21,205,720 21,212,848 31,205,848'],
+['ул. Токтоналиева','31,935,210 31,925,400 31,910,848'],
+['ул. Абая','32,110,60 32,80,848'],
+['ул. Достоевского','23,1018,250 23,1030,848 33,1030,200 33,1040,848'],
+['ул. Будённого','3,650,440 3,595,740 13,605,58 13,640,480'],
+['ул. Ахунбаева','161,340,57 161,940,62 161,1360,73 162,410,85 162,985,92 162,1360,105 163,540,130 163,870,152 163,1200,160'],
+['пр. Токомбаева','161,530,665 161,770,678 161,1140,690 161,1360,640 162,280,545 162,440,535 162,970,545 162,1360,562 163,200,572 163,310,640 163,430,765 173,530,60 173,700,200 173,800,310 173,880,345 173,1080,290'],
+['ул. Барпы Алыкулова','141,478,690 141,475,840 151,495,130 151,455,260 151,520,300 151,555,600 151,565,848 161,545,400 161,530,660'],
+['ул. Садыгалиева','141,820,695 151,850,90 151,868,235'],
+['ул. Профсоюзная','141,545,355 141,1360,367 0,62,665 0,440,675'],
+['трасса на аэропорт «Манас»','100,130,60 100,150,370 100,430,720 110,480,0 110,1000,660 120,1090,0 121,110,365 121,300,600 121,500,820 131,700,260 131,950,500 131,1230,820 141,1360,170'],
+['пр. Дэн Сяопина','131,740,840 131,1200,800 132,190,785 132,370,795 132,560,810 132,740,790 132,950,790 132,1150,765 133,62,760 133,300,795 133,420,830 133,560,860 144,62,130 144,580,225 144,690,265 144,850,240 144,1030,370 144,1040,480'],
+['ул. Жайыла баатыра','121,1330,100 121,1355,500 122,75,848 132,90,350 132,185,620 132,185,820'],
+['ул. Кыргызская','113,62,850 123,45,100 123,80,400 123,55,848 133,40,290'],
+['ул. Боталиева','132,150,492 132,630,493 132,1100,493 132,1160,565 132,1360,565 133,305,555'],
+['ул. Нургазиева','133,1055,350 133,1070,600 133,1110,848'],
+['ул. Сагымбая Манасчы','124,865,500 124,820,848 134,715,700 134,640,848 144,590,200 144,570,440 144,550,640'],
+['ул. Ауэзова','144,890,440 144,850,560 144,845,848 154,870,350 154,885,515'],
+['ул. Чокана Валиханова','144,525,700 144,515,848 154,495,490'],
+['ул. Анкара','154,62,500 154,240,520 154,300,485 154,490,490 154,880,515'],
+['ул. Исакеева','154,510,370 154,870,383'],
+['ул. Тыналиева','162,580,60 162,600,540 162,615,780'],
+['ул. Каралаева','163,735,140 163,750,500 163,755,740 163,640,848'],
+['ул. Сухэ-Батора','163,430,765 163,565,640 163,750,520 163,945,440 163,1190,390'],
+['ул. 7 Апреля','163,880,160 163,950,450 163,1050,848 173,1085,290 173,1200,700'],
+['ул. Суеркулова','163,50,268 163,440,300 163,490,345 163,740,355'],
+['ул. Малдыбаева','163,35,100 163,15,560'],
+['ул. Абсамата Масалиева','161,1290,60 161,1280,560 161,1360,740 162,130,860'],
+['ул. Махатмы Ганди','151,1300,700 151,1150,848 161,960,250 161,820,310 161,800,420 161,550,655'],
+['ул. Шералиева','162,208,90 162,210,480 162,310,848 172,390,350 172,510,500'],
+['ул. Семетея','171,990,350 171,1250,390 171,1320,250 172,150,270 172,250,355 172,310,510 172,430,497 172,600,520 172,780,550 172,945,582'],
+['ул. Иманалиева','172,1040,575 172,1360,520 173,250,500 173,330,510'],
+['ул. Корсакова','140,1020,90 140,955,420 140,975,690 150,1000,190 150,1050,330 150,1105,530 150,1105,848'],
+['ул. Ала-Тоо','150,745,305 150,1360,225'],
+['ул. Костанайская','141,565,680 141,575,490'],
+['ул. Патриса Лумумбы','141,660,90 141,790,240 141,820,380 141,945,680'],
+['ул. Ласло Месароша','141,1085,185 141,1085,260 141,1160,360 141,1215,650'],
+['ул. Кырк-Кыз','151,920,610 151,940,840 161,935,200'],
+['ул. Арча-Бешик','161,1170,295 161,1130,848'],
+['Северная объездная','120,62,525 120,210,520 120,860,445 120,1340,395 121,230,345 121,900,185 121,1360,75 112,600,740 112,1100,640 113,62,665 113,440,690 113,830,850 123,1060,110 124,62,170 124,540,265 124,860,490 124,1340,805'],
+['ул. Ахматбека Салиева','3,1325,440 3,1310,690 3,1325,848']
+].map(s=>({n:s[0],p:s[1].split('|').map(l=>l.split(' ').map(q=>at0(...q.split(',').map(Number))))}));
+ST[ST.length-1].n='ул. Лермонтова';
+const LM=[['Ошский базар',10,1165,510],['Филармония',11,703,300],['Bishkek Park',11,835,555],['Национальный госпиталь',11,1155,752],['Парк Панфилова',11,1302,280],['Площадь Ала-Тоо',12,165,475],['Исторический музей',12,170,330],['Цирк',12,652,95],['Дордой Плаза',12,832,565],['Аламединский рынок',3,465,560],['Вокзал Бишкек-2',22,257,405],['Bulvar Mall',22,437,840],['Азия Молл',31,582,150],['Ботанический сад имени Гареева',21,830,640],['Таш-Рабат',32,832,90],['Парк имени Фучика',10,815,570],
+['Южные ворота',163,205,545],['Рынок Дордой',123,470,220],['Ак-Орго',151,735,690],['Арча-Бешик',162,100,440],['Джал',162,570,270],['Асанбай',173,670,110],['12-й микрорайон',173,950,260],['7-й микрорайон',163,500,510],['Улан-2',163,875,40],['Кок-Жар',173,1170,420],['Чон-Арык',172,660,620],['Орто-Сай',172,1145,540],['Парк Ататюрка',162,1190,280],['Жилмассив Ала-Тоо',150,1055,240],['Жилмассив Ынтымак',141,60,340],['Маевка',122,605,810],['Ак-Босого',122,1095,770],['Аламедин-1',144,790,590],['Новый автовокзал',121,245,640],['Калыс-Ордо',112,650,250],['Ак-Бата',113,370,400],['Ак-Жар',113,650,190],['Келечек',123,360,80],['Энесай',123,850,380],['Тунгуч',154,865,580],['Рухий-Мурас',154,1120,500],['Учкун',154,1180,100],['Алтын-Ордо',154,390,735],['Парк Кара-Жыгач',133,560,480],['Селекционное',161,800,365],['Орок',171,1090,310],['Оскон-Ордо',164,1020,380],['Бакай-Ата',133,1140,610],['Кашка-Баш',171,565,210]].map(l=>[l[0],...at0(l[1],l[2],l[3])]);
+const zone=(n,f,x,y,r)=>{const p=at0(f,x,y);return{n,x:p[0],y:p[1],r}};
+const Z=[zone('Стадион',11,1185,172,42),zone('Машзавод',21,350,550,92),zone('ТЭЦ',13,1210,730,98),zone('Bishkek Arena',161,855,610,62)];
+const near=(x,y)=>{const l=ST.map(s=>{let b=[1e9,0];for(const l of s.p)for(let i=1;i<l.length;i++){const[a,c]=[l[i-1],l[i]],dx=c[0]-a[0],dy=c[1]-a[1],t=Math.max(0,Math.min(1,((x-a[0])*dx+(y-a[1])*dy)/(dx*dx+dy*dy||1))),d=Math.hypot(a[0]+t*dx-x,a[1]+t*dy-y);if(d<b[0])b=[d,Math.atan2(dy,dx)]}return{n:s.n,d:b[0],a:b[1]}}).sort((a,b)=>a.d-b.d),a=l[0],c=l.find(q=>Math.abs(Math.sin(q.a-a.a))>.7);if(a.d*M>450){const n=LM.map(l=>[Math.hypot(l[1]-x,l[2]-y),l[0]]).sort((a,b)=>a[0]-b[0])[0];if(n[0]*M<2500)return{x,y,t:'район «'+n[1]+'»'}}return{x,y,t:(a.d*M>450?'в стороне от ':'')+a.n+(c&&c.d*M<500?' / '+c.n:'')}};
+const bad=a=>{for(const z of Z)if(Math.hypot(a.x-z.x,a.y-z.y)<z.r*1.12)return z.n+': здесь зона без полётов, выберите точку рядом';if(a.x<X0+10||a.y<Y0+10||a.x>X1-10||a.y>Y1-10)return'Точка за границей зоны доставки'};
+const aName=a=>a.t;
+/* Заказы со старой, вымышленной карты остаются в истории, но уже не летят */
+if(S.v!=2){S.orders.forEach(o=>{o.adr={t:'прежняя учебная карта'};o.fl.forEach(f=>f.st='done')});S.addr=null;S.v=2}
+if(!S.addr||!S.addr.t){const p=at0(12,250,600);S.addr=near(p[0],p[1])}
+
+/* Филиалы: дрон вылетает из ближайшего */
+[[[173,640,90],[123,600,330]],[[151,800,740],[163,470,420]],[[144,730,540],[162,110,330]],[[162,530,200],[122,1130,700]],[[163,1010,300],[141,100,440]]].forEach((b,i)=>K[i].b=[[K[i].x,K[i].y],...b.map(q=>at0(...q))]);
+/* Маршрут: кратчайший путь по точкам вокруг запретных зон */
+const clear=(a,b)=>Z.every(z=>{const dx=b[0]-a[0],dy=b[1]-a[1],l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((z.x-a[0])*dx+(z.y-a[1])*dy)/l));return Math.hypot(a[0]+t*dx-z.x,a[1]+t*dy-z.y)>=z.r*1.02});
+const route=(a,b)=>{if(clear(a,b))return[a,b];const N=[a,b];for(const z of Z)for(let i=0;i<20;i++){const t=i*Math.PI/10;N.push([z.x+Math.cos(t)*z.r*1.1,z.y+Math.sin(t)*z.r*1.1])}
+ const d=N.map(()=>1e9),p=[],done=[];d[0]=0;for(;;){let u=-1;N.forEach((_,i)=>{if(!done[i]&&(u<0||d[i]<d[u]))u=i});if(u<0||u==1||d[u]>1e8)break;done[u]=1;N.forEach((n,i)=>{if(!done[i]&&clear(N[u],n)){const q=d[u]+Math.hypot(n[0]-N[u][0],n[1]-N[u][1]);if(q<d[i]){d[i]=q;p[i]=u}}})}
+ if(d[1]>1e8)return[a,b];const r=[];for(let i=1;i!==undefined;i=p[i])r.unshift(N[i]);return r};
+const plen=p=>{let s=0;for(let i=1;i<p.length;i++)s+=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);return s};
+const at=(p,s)=>{for(let i=1;i<p.length;i++){const dx=p[i][0]-p[i-1][0],dy=p[i][1]-p[i-1][1],l=Math.hypot(dx,dy);if(s<=l||i==p.length-1){const t=l?Math.min(1,s/l):1;return{x:p[i-1][0]+dx*t,y:p[i-1][1]+dy*t,a:Math.atan2(dy,dx),left:l-s}}s-=l}};
+
+/* ---------- Физика полёта ---------- */
+const WX=[['Ясно',2,.5],['Ветер',8,.35],['Дождь',6,2.4],['Шторм',14,2.8]];
+const gs=a=>{const w=WX[S.wx],air=S.wx==2?14:16,al=w[1]*Math.cos(w[2]-a),cr=w[1]*Math.sin(w[2]-a);return Math.max(3,Math.sqrt(Math.max(9,air*air-cr*cr))+al)};
+const legT=(p,s,rev)=>{let t=0;for(let i=1;i<p.length;i++){const dx=p[i][0]-p[i-1][0],dy=p[i][1]-p[i-1][1],l=Math.hypot(dx,dy),u=Math.max(0,l-Math.max(0,s));s-=l;t+=u*M/gs(Math.atan2(dy,dx))}return t};
+const SG=['wait','cook','load','up','fly','drop','back','done'],T={load:40,up:20,drop:35};
+const NM={wait:'Ждёт своего времени',cook:'Кухня готовит',load:'Грузим коробку',up:'Взлёт',fly:'Летит к вам',drop:'Спускает коробку',back:'Доставлено, дрон летит домой',done:'Рейс завершён'};
+const best=(k,a)=>K[k].b.map(b=>[b,Math.hypot(b[0]-a.x,b[1]-a.y)]).sort((p,q)=>p[1]-q[1]).slice(0,2).map(b=>route(b[0],[a.x,a.y])).sort((p,q)=>plen(p)-plen(q))[0];
+const mk=(k,addr,w,prep,wait)=>{const p=best(k,addr);return{k,p,len:plen(p),w,prep:prep*60,wait:wait*60,st:wait?'wait':'cook',t:0,s:0,b:100}};
+const dur=f=>f.st=='wait'?f.wait:f.st=='cook'?f.prep:T[f.st]||0;
+const rev=f=>[...f.p].reverse();
+const ev=(f,s)=>{if(!f.mine)return;if(s=='fly')toast('Дрон из кухни «'+K[f.k].n+'» вылетел');if(s=='drop')toast('Дрон над вами, опускает коробку');if(s=='back')toast('Заказ доставлен. Приятного аппетита!');save()};
+const step=(f,dt)=>{if(f.st=='done')return;f.hold=0;
+ if(f.st=='fly'||f.st=='back'){const p=f.st=='fly'?f.p:rev(f),v=gs(at(p,f.s).a);f.v=v;f.s+=v*dt/M;f.b=Math.max(4,f.b-dt*(f.st=='fly'?.032+.01*f.w:.032));if(f.s>=f.len){f.s=0;f.t=0;f.st=f.st=='fly'?'drop':'done';ev(f,f.st)}return}
+ f.v=0;f.t+=dt;if(f.st=='up'||f.st=='drop')f.b=Math.max(4,f.b-dt*.06);
+ if(f.t>=dur(f)){if(f.st=='load'&&WX[S.wx][1]>12){f.t=T.load;f.hold=1;return}f.t=0;f.st=SG[SG.indexOf(f.st)+1];f.s=0;ev(f,f.st)}};
+const eta=f=>{const i=SG.indexOf(f.st);if(i>5)return 0;let t=Math.max(0,dur(f)-f.t);for(let j=i+1;j<6;j++)t+=SG[j]=='fly'?legT(f.p,0):SG[j]=='cook'?f.prep:T[SG[j]];return i==4?legT(f.p,f.s)+T.drop:t};
+const alt=f=>f.st=='up'?f.t/T.up*80:f.st=='fly'?Math.min(80,30+(f.len-f.s)*M/6):f.st=='drop'?30:f.st=='back'?Math.min(80,30+f.s*M/6,(f.len-f.s)*M/3):0;
+const pos=f=>f.st=='fly'?at(f.p,f.s):f.st=='back'?at(rev(f),f.s):f.st=='drop'?{...at(f.p,f.len)}:{x:f.p[0][0],y:f.p[0][1],a:0};
+
+/* Чужие рейсы */
+const amb=[];const rnd=()=>{for(;;){const l=LM[Math.floor(R()*LM.length)],a={x:l[1]+(R()-.5)*420,y:l[2]+(R()-.5)*420};if(!bad(a))return near(a.x,a.y)}};
+const fresh=()=>{const a=rnd(),f=mk(Math.floor(R()*5),a,.4+R()*1.6,1+R()*8,0);f.adr=a;return f};
+for(let i=0;i<26;i++){const f=fresh();f.st=i%4==3?'back':'fly';f.s=f.len*(.05+R()*.7);f.b=70+R()*20;f.no=201+i;amb.push(f)}
+const mine=()=>S.orders.flatMap(o=>o.off?[]:o.fl.map(f=>{f.mine=1;f.o=o.id;return f}));
+S.orders.forEach(o=>o.fl.forEach(f=>f.mine=1));
+const liveO=()=>S.orders.find(o=>!o.off&&o.fl.some(f=>SG.indexOf(f.st)<7));
+let sel=null,follow=false;const pickSel=()=>{const o=liveO();sel=o?o.fl.find(f=>f.st!='done'):amb[0]};
+
+/* ---------- Отрисовка карты ---------- */
+const cv=$('cv'),g=cv.getContext('2d');let vw=0,vh=0,view={x:830,y:430,z:0},night=false;
+const img=n=>{const i=new Image();i.src='map/'+n+'.webp';return i},low=img('low'),city=img('city'),TL={},ok=i=>i.complete&&i.naturalWidth;
+const isDark=()=>{const t=document.documentElement.dataset.theme;return t?t=='dark':matchMedia('(prefers-color-scheme:dark)').matches};
+const b0=()=>Math.max(vw/(X1-X0),vh/(Y1-Y0)),sc=()=>b0()*view.z;
+const clamp=()=>{view.z=Math.max(1,Math.min(3.8/b0(),view.z||1/b0()));const s=sc(),hx=vw/2/s,hy=vh/2/s;view.x=Math.max(X0+hx,Math.min(X1-hx,view.x));view.y=Math.max(Y0+hy,Math.min(Y1-hy,view.y));cv.style.touchAction=view.z>1.05?'none':'pan-y'};
+const atLeast=v=>{if(sc()<v)view.z=v/b0();clamp()};
+const size=()=>{const b=cv.getBoundingClientRect();if(!b.width)return;const d=Math.min(2,devicePixelRatio||1);vw=b.width;vh=b.height;cv.width=vw*d;cv.height=vh*d;clamp()};
+const toW=(x,y)=>{const s=sc();return[(x-vw/2)/s+view.x,(y-vh/2)/s+view.y]};
+const tag=(t,x,y,k,f,b)=>{g.font=`700 ${12*k}px Onest,Inter,sans-serif`;const w=g.measureText(t).width+14*k;g.fillStyle=b;g.beginPath();g.roundRect(x-w/2,y,w,20*k,6*k);g.fill();g.fillStyle=f;g.textAlign='center';g.fillText(t,x,y+14.5*k)};
+const SP={top:new Image(),topn:new Image()},SH={};for(const n in SP){SP[n].onload=()=>{const c=document.createElement('canvas');c.width=c.height=220;const x=c.getContext('2d');x.drawImage(SP[n],0,0,220,220);x.globalCompositeOperation='source-in';x.fillStyle='#0b0e13';x.fillRect(0,0,220,220);SH[n]=c};SP[n].src='img/'+n+'.webp'}
+function drone(f,k,time){const p=pos(f),h=alt(f),up=h*.22*k,own=f.mine,z=(own?74:sc()<.5?40:58)*k,n=f.st=='fly'||f.st=='up'?'top':'topn',y=p.y-up;
+ if(SH[n]){g.save();g.globalAlpha=.32;g.translate(p.x+h*.16*k,p.y+h*.12*k);g.rotate(p.a);g.drawImage(SH[n],-z*.46,-z*.46,z*.92,z*.92);g.restore()}
+ if(f.st=='drop'){const d=Math.min(1,f.t/T.drop*1.25);g.strokeStyle=night?'#fff':'#121316';g.lineWidth=1.2*k;g.beginPath();g.moveTo(p.x,y);g.lineTo(p.x,y+up*d);g.stroke();g.fillStyle='#b8260f';g.fillRect(p.x-z*.1,y+up*d-z*.04,z*.2,z*.15);g.fillStyle='#e5391c';g.fillRect(p.x-z*.1,y+up*d-z*.04,z*.2,z*.08)}
+ if(own||f===sel){g.fillStyle=own?'#dc2f1426':'#1213161c';g.strokeStyle=own?'#dc2f14':night?'#fff':'#121316';g.lineWidth=2.2*k;g.beginPath();g.arc(p.x,y,z*.5,0,7);g.fill();if(f===sel)g.stroke()}
+ g.save();g.translate(p.x,y);g.rotate(p.a);if(SH[n])g.drawImage(SP[n],-z/2,-z/2,z,z);const q=z*1.2/4.15,R=z*.76/4.15;for(const a of[-1,1])for(const b of[-1,1]){g.fillStyle=night?'#ffffff30':'#1213161f';g.beginPath();g.arc(a*q,b*q,R,0,7);g.fill();const w=time/45+a+b*2;g.strokeStyle=night?'#ffffff70':'#12131655';g.lineWidth=z*.018;g.beginPath();g.moveTo(a*q-Math.cos(w)*R,b*q-Math.sin(w)*R);g.lineTo(a*q+Math.cos(w)*R,b*q+Math.sin(w)*R);g.stroke()}
+ if(n=='top'){g.fillStyle='#dc2f14';g.beginPath();g.roundRect(-z*.045,-z*.035,z*.07,z*.07,z*.012);g.fill()}g.restore()}
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function draw(time){const s=sc(),d=cv.width/vw,k=Math.min(6,Math.max(.55,1/s)),far=s<.5;g.setTransform(d,0,0,d,0,0);g.save();g.translate(vw/2-view.x*s,vh/2-view.y*s);g.scale(s,s);g.fillStyle='#efe9e2';g.fillRect(X0,Y0,X1-X0,Y1-Y0);if(ok(city))g.drawImage(city,X0,Y0,X1-X0,Y1-Y0);
+ const see=(x,y,w,h)=>x<view.x+vw/2/s&&x+w>view.x-vw/2/s&&y<view.y+vh/2/s&&y+h>view.y-vh/2/s;
+ if(s*d>.55){for(let r=0;r<9;r++)for(let c=0;c<5;c++){const x=X0+c*800,y=Y0+r*CH/2;if((r==4||r==5)&&(c==2||c==3)||!see(x,y,800,CH/2))continue;const t=TL['w'+r+c]??=img('w'+r+c);if(ok(t))g.drawImage(t,x,y,800.4,CH/2+.4)}if(ok(low))g.drawImage(low,0,0,1600,CH)}
+ if(s*d>1.75)for(let r=0;r<4;r++)for(let c=0;c<4;c++)if(see(c*400,r*CH/4,400,CH/4)){const t=TL[r+''+c]??=img(r+''+c);if(ok(t))g.drawImage(t,c*400,r*CH/4,400.3,CH/4+.3)}
+ if(night){g.globalCompositeOperation='difference';g.fillStyle='#fff';g.fillRect(X0,Y0,X1-X0,Y1-Y0);g.globalCompositeOperation='color';g.fillStyle='#4c5868';g.globalAlpha=.8;g.fillRect(X0,Y0,X1-X0,Y1-Y0);g.globalAlpha=1;g.globalCompositeOperation='screen';g.fillStyle='#12161c';g.fillRect(X0,Y0,X1-X0,Y1-Y0);g.globalCompositeOperation='source-over'}else{g.globalCompositeOperation='saturation';g.fillStyle='#888';g.globalAlpha=.42;g.fillRect(X0,Y0,X1-X0,Y1-Y0);g.globalAlpha=1;g.globalCompositeOperation='source-over'}
+ for(const z of Z){g.fillStyle='#d92c1426';g.strokeStyle=night?'#ff6a4d':'#d92c14';g.lineWidth=2.5*k;g.setLineDash([9*k,7*k]);g.beginPath();g.arc(z.x,z.y,z.r,0,7);g.fill();g.stroke();g.setLineDash([]);if(!far)tag(z.n+': облёт',z.x,z.y+z.r-10*k,k,'#fff','#b8200b')}
+ const line=(f,own)=>{if(SG.indexOf(f.st)>6)return;g.beginPath();f.p.forEach((p,i)=>i?g.lineTo(...p):g.moveTo(...p));g.lineJoin='round';g.lineCap='round';g.strokeStyle=night?'#0e0f11':'#fff';g.lineWidth=7*k;g.stroke();g.strokeStyle=own?(night?'#ff6a4d':'#d92c14'):(night?'#fff':'#121316');g.lineWidth=3.5*k;g.setLineDash([1,8*k]);g.stroke();g.setLineDash([])};
+ const me=mine().filter(f=>f.st!='done');if(!sel.mine)line(sel,0);me.forEach(f=>line(f,1));
+ K.forEach(q=>q.b.forEach(b=>{if(!see(b[0]-150,b[1]-100,300,200))return;const x=b[0],y=b[1],o=k*(far?.62:1);g.fillStyle='#fff';g.beginPath();g.arc(x,y,15*o,0,7);g.fill();g.fillStyle=q.c;g.beginPath();g.arc(x,y,12.5*o,0,7);g.fill();g.strokeStyle='#fff';g.lineWidth=2*o;g.lineCap='round';g.beginPath();g.moveTo(x-3.5*o,y-6*o);g.lineTo(x-3.5*o,y+6*o);g.moveTo(x-6*o,y-6*o);g.quadraticCurveTo(x-3.5*o,y+2*o,x-1*o,y-6*o);g.moveTo(x+4*o,y+6*o);g.lineTo(x+4*o,y-6*o);g.stroke();if(!far)tag(q.n,x,y+18*k,k,'#121316','#fff')}));
+ {const a=S.addr;g.fillStyle='#12131655';g.beginPath();g.ellipse(a.x+3*k,a.y+1*k,9*k,4*k,0,0,7);g.fill();g.fillStyle='#d92c14';g.strokeStyle='#fff';g.lineWidth=2.5*k;g.beginPath();g.moveTo(a.x,a.y);g.bezierCurveTo(a.x-22*k,a.y-22*k,a.x-14*k,a.y-42*k,a.x,a.y-42*k);g.bezierCurveTo(a.x+14*k,a.y-42*k,a.x+22*k,a.y-22*k,a.x,a.y);g.fill();g.stroke();g.fillStyle='#fff';g.beginPath();g.arc(a.x,a.y-27*k,5.5*k,0,7);g.fill()}
+ amb.forEach(f=>{if(SG.indexOf(f.st)>2&&f.st!='done')drone(f,k,calm?0:time)});me.forEach(f=>{if(SG.indexOf(f.st)>1)drone(f,k,calm?0:time)});g.restore();
+ if(S.wx>1){g.strokeStyle=night?'#bfe6f580':'#33425570';g.lineWidth=1.3;g.beginPath();const n=S.wx==3?170:90,sl=S.wx==3?-12:-5;for(let i=0;i<n;i++){const t=calm?0:time*.7,x=(i*97.3-t*.25)%vw,y=(i*53.7+t*(1+i%3*.2))%vh,X=x<0?x+vw:x;g.moveTo(X,y);g.lineTo(X+sl,y+15)}g.stroke()}}
+
+/* ---------- Панель полёта ---------- */
+const mins=t=>t<60?'< 1 мин':Math.ceil(t/60)+' мин';
+function tabs(){const o=liveO(),fl=o?o.fl:[];$('tabs').innerHTML=fl.length>1||(fl.length&&!sel.mine)?fl.map((f,i)=>`<button data-f="${i}" aria-pressed="${f===sel}">${esc(K[f.k].n)}</button>`).join(''):'';$('bars').innerHTML='<i></i>'.repeat(5)}
+function panel(){const f=sel,i=SG.indexOf(f.st),o=f.mine&&S.orders.find(o=>o.fl.includes(f)),e=eta(f);
+ $('who').textContent=o?`Ваш заказ ${o.no}, кухня «${K[f.k].n}», ${kg(f.w)}`:`Рейс ${f.no}, чужой заказ, кухня «${K[f.k].n}»`;
+ $('stage').textContent=f.hold?'Ждёт, пока стихнет ветер':!f.mine&&f.st=='fly'?'Летит к клиенту':NM[f.st];
+ $('eta').textContent=f.hold?'Пауза':i>5?'На месте':mins(e);$('etaS').textContent=i>5?'Коробка передана':f.hold?'Вылет разрешат при ветре до 12 м/с':'до передачи коробки';
+ const pr=f.st=='fly'?f.s/f.len:dur(f)?f.t/dur(f):0;[...$('bars').children].forEach((b,j)=>b.style.setProperty('--p',(j+1<i?100:j+1==i?Math.min(100,pr*100):0)+'%'));
+ $('tA').textContent=Math.round(alt(f))+' м';$('tV').textContent=(f.v||0).toFixed(1).replace('.',',')+' м/с';$('tB').textContent=Math.round(f.b)+'%';const d=i<4?f.len:f.st=='fly'?f.len-f.s:0;$('tD').textContent=(d*M/1000).toFixed(1).replace('.',',')+' км';
+ $('cancel').hidden=!(o&&!o.off&&o.fl.every(q=>SG.indexOf(q.st)<3))}
+const adrUI=()=>{const p=K.map((k,i)=>legT(best(i,S.addr),0)/60);$('adrN').textContent=S.addr.t;$('adrT').textContent=`Лететь от ${Math.ceil(Math.min(...p))} до ${Math.ceil(Math.max(...p))} мин, смотря какая кухня.`;$('ckA').textContent=$('heroA').textContent=S.addr.t};
+const setA=a=>{const b=bad(a);if(b){toast(b);adrUI();return}S.addr=a;save();adrUI();toast('Доставим: '+aName(a))};
+const wxUI=()=>{const w=WX[S.wx];$('wx').innerHTML=WX.map((q,i)=>`<button data-w="${i}" aria-pressed="${i==S.wx}">${q[0]}</button>`).join('');$('spd').innerHTML=[1,20,60].map(v=>`<button data-s="${v}" aria-pressed="${v==S.sp}">${v}×</button>`).join('');$('windT').textContent='Ветер '+w[1]+' м/с';$('arr').setAttribute('transform',`rotate(${w[2]*57.3})`)};
+$('street').innerHTML='<option value="">Перейти к месту…</option>'+LM.map((l,i)=>[l[0],i]).sort((a,b)=>a[0].localeCompare(b[0],'ru')).map(l=>`<option value="${l[1]}">${l[0]}</option>`).join('');
+$('street').onchange=()=>{const l=LM[$('street').value];if(!l)return;const p=[l[1],l[2]];if(follow)setF(false);atLeast(1.2);[view.x,view.y]=p;clamp();setA(near(...p))};
+$('wx').onclick=e=>{const b=e.target.closest('button');if(b){S.wx=+b.dataset.w;save();wxUI();adrUI()}};$('spd').onclick=e=>{const b=e.target.closest('button');if(b){S.sp=+b.dataset.s;save();wxUI()}};
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(b){sel=liveO().fl[b.dataset.f];tabs();panel()}};
+const setF=v=>{follow=v;$('fol').setAttribute('aria-pressed',v);if(v)atLeast(1.1)};
+const zoom=(m)=>{view.z*=m;clamp()};$('zi').onclick=()=>zoom(1.5);$('zo').onclick=()=>zoom(1/1.5);$('za').onclick=()=>{if(follow)setF(false);view.z=1;clamp()};$('fol').onclick=()=>setF(!follow);
+{const P=new Map();let mv=0,pd=0;cv.onpointerdown=e=>{P.set(e.pointerId,[e.offsetX,e.offsetY]);if(P.size==1)mv=0;try{cv.setPointerCapture(e.pointerId)}catch(_){}};
+ cv.onpointermove=e=>{const o=P.get(e.pointerId);if(!o)return;const s=sc(),n=[e.offsetX,e.offsetY];mv+=Math.hypot(n[0]-o[0],n[1]-o[1]);P.set(e.pointerId,n);if(P.size==2){const[a,b]=[...P.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pd)zoom(d/pd);pd=d}else if(mv>6){if(follow)setF(false);view.x-=(n[0]-o[0])/s;view.y-=(n[1]-o[1])/s;clamp()}};
+ cv.onpointercancel=e=>{P.delete(e.pointerId);pd=0};
+ cv.onpointerup=e=>{const one=P.size==1;P.delete(e.pointerId);pd=0;if(!one||mv>6)return;const[x,y]=toW(e.offsetX,e.offsetY);let b=null,bd=26/sc();for(const f of[...mine(),...amb]){const i=SG.indexOf(f.st);if(i<3||i>6)continue;const p=pos(f),d=Math.hypot(p.x-x,p.y-alt(f)*.2-y);if(d<bd){bd=d;b=f}}if(b){sel=b;tabs();panel()}else setA(near(x,y))};
+ cv.addEventListener('wheel',e=>{if(!e.ctrlKey&&!e.metaKey)return;e.preventDefault();zoom(e.deltaY<0?1.15:1/1.15)},{passive:false})}
+
+const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+/* ---------- Меню и корзина ---------- */
+let kf=-1;const heart='<svg width="22" height="22" viewBox="0 0 24 24"><path d="M12 20S3 14.500 3 8.500A4.700 4.700 0 0 1 12 6a4.700 4.700 0 0 1 9 2.500C21 14.500 12 20 12 20z"/></svg>';
+const cnt=id=>S.cart.filter(c=>c.id==id).reduce((a,c)=>a+c.q,0);
+const buyB=d=>cnt(d.id)?`<span class="qty"><button data-m="${d.id}" aria-label="Убрать ${esc(d.n)}">−</button><span>${cnt(d.id)}</span><button data-a="${d.id}" aria-label="Добавить ${esc(d.n)}">+</button></span>`:`<button class="add" data-a="${d.id}" aria-label="В корзину: ${esc(d.n)}">В корзину</button>`;
+function menu(){home();const q=$('q').value.trim().toLowerCase().replace(/ё/g,'е'),so=+$('sort').value;
+ $('chips').innerHTML=[['Все кухни',-1],...K.map((k,i)=>[esc(k.n),i]),['Любимое',9]].map(c=>`<button data-k="${c[1]}" aria-pressed="${kf==c[1]}">${c[0]}</button>`).join('');
+ const l=D.filter(d=>!d.hid&&!d.del&&(kf==-1||(kf==9?S.fav.includes(d.id):d.k==kf))&&(!q||(d.n+d.t+K[d.k].n).toLowerCase().replace(/ё/g,'е').includes(q))).sort((a,b)=>so==1?a.p-b.p:so==2?a.m-b.m:b.pop-a.pop);
+ $('grid').innerHTML=l.map(d=>`<article class="dish"><button class="pic" data-d="${d.id}" aria-label="${esc(d.n)}: подробнее">${svg(d)}</button><button class="fav" data-h="${d.id}" aria-pressed="${S.fav.includes(d.id)}" aria-label="В любимое: ${esc(d.n)}">${heart}</button><h3>${esc(d.n)}</h3><p class="soft">${esc(d.t)}</p><p class="small soft">${esc(K[d.k].n)}, ${d.m} мин</p><div class="buy"><b>${som(d.p)}</b>${buyB(d)}</div></article>`).join('')||`<p style="grid-column:1/-1">${kf==9&&!q?'Нажмите на сердечко у блюда, и оно появится здесь.':'Такого блюда нет. Попробуйте «сыр», «лапша» или «курица».'}</p>`}
+const addC=(id,o=[],n=1)=>{const k=id+':'+o,c=S.cart.find(c=>c.id+':'+c.o==k);c?c.q+=n:S.cart.push({id,o,q:n});all()};
+const subC=i=>{if(--S.cart[i].q<1)S.cart.splice(i,1);all()};
+const pr=c=>D[c.id].p+c.o.reduce((a,i)=>a+D[c.id].x[i][1],0),wt=c=>D[c.id].w+c.o.reduce((a,i)=>a+D[c.id].x[i][2],0);
+/* Разбивка на рейсы: по кухням, не тяжелее 2,5 кг */
+const flights=()=>{const r=[];K.forEach((_,k)=>{const u=S.cart.filter(c=>D[c.id].k==k).flatMap(c=>Array(c.q).fill([wt(c),D[c.id].m])).sort((a,b)=>b[0]-a[0]),bins=[];u.forEach(([w,m])=>{let b=bins.find(b=>b.w+w<=2.5001);if(!b)bins.push(b={k,w:0,m:0});b.w+=w;b.m=Math.max(b.m,m)});r.push(...bins)});return r};
+const sums=()=>{const g=S.cart.reduce((a,c)=>a+pr(c)*c.q,0),d=promoOn()?g*C.pct/100:0,f=flights(),v=g-d>=C.free?0:f.length*C.fee;return{g,d,v,f,t:g-d+v,n:S.cart.reduce((a,c)=>a+c.q,0)}};
+function cart(){const s=sums(),e=!S.cart.length;$('cartB').innerHTML=e?'Корзина':'<span class="cw">Корзина, </span>'+som(s.t);$('cartB').setAttribute('aria-label',e?'Корзина':'Корзина, '+som(s.t));
+ $('cartIn').innerHTML=e?'<p>Пока пусто. Добавьте блюда из меню, и мы посчитаем рейсы и время.</p>':K.map((k,i)=>{const l=S.cart.map((c,j)=>[c,j]).filter(c=>D[c[0].id].k==i),f=s.f.filter(f=>f.k==i);return l.length?`<div class="kt"><span>${esc(k.n)}</span><span class="soft">${pl(f.length,'дрон','дрона','дронов')}, ${kg(f.reduce((a,b)=>a+b.w,0))}</span></div>`+l.map(([c,j])=>`<div class="li">${svg(D[c.id])}<div><b>${esc(D[c.id].n)}</b><div class="small soft">${c.o.map(o=>esc(D[c.id].x[o][0])).join(', ')}</div><div>${som(pr(c)*c.q)}</div></div><span class="qty"><button data-cm="${j}" aria-label="Меньше">−</button><span>${c.q}</span><button data-cp="${j}" aria-label="Больше">+</button></span></div>`).join(''):''}).join('');
+ $('sum').innerHTML=$('sum2').innerHTML=e?'':`<div><span>Блюда</span><span>${som(s.g)}</span></div>${s.d?`<div><span>Скидка ${C.pct}%</span><span>−${som(s.d)}</span></div>`:''}<div><span>${pl(s.f.length,'рейс','рейса','рейсов')} дрона</span><span>${s.v?som(s.v):'бесплатно'}</span></div><div class="t"><span>Итого</span><span>${som(s.t)}</span></div>`;
+ $('toCheck').hidden=$('promoBox').hidden=e;$('ckE').hidden=!e;$('ckG').hidden=e;$('backC').hidden=e;$('ckL').innerHTML=S.cart.map(c=>`<div class="r"><span>${esc(D[c.id].n)}${c.q>1?' × '+c.q:''}${c.o.length?`<span class="small soft"><br>${c.o.map(o=>esc(D[c.id].x[o][0])).join(', ')}</span>`:''}</span><b>${som(pr(c)*c.q)}</b></div>`).join('');$('promoT').textContent=promoOn()?'Промокод действует: скидка '+C.pct+'%':''}
+const all=()=>{save();menu();cart()};
+$('grid').onclick=e=>{const b=e.target.closest('button');if(!b)return;const t=b.dataset;if(t.a){addC(+t.a);document.querySelector(`#grid [data-a="${t.a}"]`)?.focus()}else if(t.m){for(let i=S.cart.length-1;i>=0;i--)if(S.cart[i].id==t.m){subC(i);break}document.querySelector(`#grid [data-a="${t.m}"]`)?.focus()}else if(t.h){const i=S.fav.indexOf(+t.h);i<0?S.fav.push(+t.h):S.fav.splice(i,1);all()}else dish(+t.d)};
+$('chips').onclick=e=>{const b=e.target.closest('button');if(b){kf=+b.dataset.k;menu()}};$('q').oninput=$('sort').onchange=menu;
+$('cartIn').onclick=e=>{const t=e.target.dataset;if(t.cm)subC(+t.cm);if(t.cp){S.cart[t.cp].q++;all()}};
+function dish(id){const d=D[id];let n=1;$('dishIn').innerHTML=`<div class="top"><h2>${esc(d.n)}</h2><button class="x" data-x aria-label="Закрыть">×</button></div><div class="f2"><div class="pic">${svg(d)}</div><div style="display:grid;gap:12px;align-content:start"><p>${esc(d.t)}</p><p class="soft small">${esc(K[d.k].n)}, готовят ${d.m} мин, порция ${kg(d.w)}</p><fieldset>${d.x.map((x,i)=>`<label class="opt"><input type="checkbox" value="${i}">${esc(x[0])}<span>${x[1]?'+'+som(x[1]):''}</span></label>`).join('')}</fieldset><div class="buy" style="gap:12px"><span class="qty"><button id="dm" aria-label="Меньше">−</button><span id="dn">1</span><button id="dp" aria-label="Больше">+</button></span><button class="btn" id="da"></button></div></div></div>`;
+ const o=()=>[...$('dishIn').querySelectorAll('input:checked')].map(i=>+i.value),up=()=>{$('dn').textContent=n;$('da').textContent='Добавить, '+som(n*(d.p+o().reduce((a,i)=>a+d.x[i][1],0)))};up();$('dishIn').onchange=up;$('dm').onclick=()=>{n=Math.max(1,n-1);up()};$('dp').onclick=()=>{n++;up()};$('da').onclick=()=>{addC(id,o(),n);$('dDish').close();toast(d.n+' в корзине')};$('dDish').showModal()}
+document.addEventListener('click',e=>{if(e.target.closest('[data-x]'))e.target.closest('dialog')?.close();if(e.target.tagName=='DIALOG'&&!e.target.classList.contains('keep'))e.target.close()});
+const wide=matchMedia('(min-width:1100px)'),placeCart=()=>{(wide.matches?$('cartSide'):$('dCart').firstElementChild).append($('cartBox'));if(wide.matches&&$('dCart').open)$('dCart').close()};wide.addEventListener('change',placeCart);placeCart();
+const openCart=()=>{if(wide.matches)go('menu');else if(!$('dCart').open)$('dCart').showModal()};$('cartB').onclick=openCart;
+/* Страницы: главная, меню, оформление, карта. Адрес после # выбирает страницу */
+let pgV='home';const pageR=()=>{const h=location.hash.slice(1),v=['menu','checkout','map'].includes(h)?h:'home',ch=v!=pgV;pgV=v;document.querySelectorAll('[data-v]').forEach(e=>e.hidden=e.dataset.v!=v);$('flow').hidden=v=='home';
+ for(const a of document.querySelectorAll('#nav a,#flow a')){const t=a.hash.slice(1);if(t==v||(v=='home'&&t=='top')||(v=='checkout'&&t=='menu'&&a.closest('#nav')))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}
+ if(v=='checkout'){fillF();adrUI()}if(v=='map')size();const el=v=='home'&&h&&h!='top'&&document.getElementById(h);if(el)el.scrollIntoView();else if(ch||v!='home')scrollTo({top:0,behavior:'instant'})};
+const go=h=>{if(location.hash=='#'+h)pageR();else location.hash=h};addEventListener('hashchange',pageR);
+/* Главная */
+const home=()=>{const l=D.filter(d=>d&&!d.hid&&!d.del).sort((a,b)=>b.pop-a.pop);$('hits').innerHTML=l.slice(0,5).map(d=>`<button class="hit" data-d="${d.id}">${svg(d)}<span><b>${esc(d.n)}</b>${som(d.p)}</span></button>`).join('');
+ $('kit').innerHTML=K.map((k,i)=>{const m=l.filter(d=>d.k==i),x=m.find(d=>!l.slice(0,5).includes(d))||m[0];return x?`<button data-k="${i}"><span class="pic">${svg(x)}</span><b>${esc(k.n)}</b><span class="soft">${pl(m.length,'блюдо','блюда','блюд')} от ${som(Math.min(...m.map(d=>d.p)))}</span></button>`:''}).join('');
+ $('promoS').hidden=!C.code||!C.pct;$('prH').textContent='Минус '+C.pct+'% на заказ';$('prP').textContent='Промокод '+C.code+'. Нажмите кнопку, и скидка сама появится в корзине.'};
+$('hits').onclick=e=>{const b=e.target.closest('button');if(b)dish(+b.dataset.d)};$('kit').onclick=e=>{const b=e.target.closest('button');if(b){kf=+b.dataset.k;menu();go('menu')}};
+$('prB').onclick=()=>{S.promo=C.code;$('promo').value=C.code;all();go('menu');toast('Скидка '+C.pct+'% включена')};
+$('promoB').onclick=()=>{S.promo=$('promo').value.trim();const ok=promoOn();if(!ok)S.promo='';all();if(!ok)$('promoT').textContent='Такого промокода нет'+(C.code?'. Попробуйте '+C.code:'')};
+
+/* ---------- Оформление ---------- */
+const FF=['fh','fn','fp','fw','ft','fc'];const fillF=()=>FF.forEach(i=>{if(S.f[i])$(i).value=S.f[i]});
+$('form').oninput=()=>{FF.forEach(i=>S.f[i]=$(i).value);$('err').textContent='';save()};
+$('toCheck').onclick=()=>{$('dCart').close();go('checkout')};
+const toMap=()=>go('map');$('onMap').onclick=()=>{toMap();toast('Коснитесь карты или выберите место')};
+$('form').onsubmit=e=>{e.preventDefault();const er=(i,t)=>{$('err').textContent=t;$(i).focus()};if(!$('fh').value.trim())return er('fh','Напишите дом или ориентир у этой точки');if(!$('fn').value.trim())return er('fn','Напишите имя: оно будет на коробке');if($('fp').value.replace(/\D/g,'').length<9)return er('fp','Проверьте телефон: нужно не меньше 9 цифр');if(!S.cart.length)return;
+ const s=sums(),o={id:Date.now(),no:Math.floor(Date.now()/1000)%900000+100000,who:{n:$('fn').value.trim(),p:$('fp').value.trim(),c:$('fc').value.trim(),w:+$('ft').value},at:Date.now(),items:S.cart.map(c=>({...c,n:D[c.id].n,p:pr(c)})),t:s.t,adr:{...S.addr,t:S.addr.t+', '+$('fh').value.trim()},place:$('fw').value,pay:$('p1').checked?'QR-код на коробке':'ссылка на телефон',fl:s.f.map(f=>mk(f.k,S.addr,f.w,f.m,+$('ft').value))};o.fl.forEach(f=>f.mine=1);
+ S.orders.unshift(o);S.orders=S.orders.slice(0,30);S.cart=[];S.promo='';$('promo').value='';sel=S.orders[0].fl[0];all();tabs();panel();toMap();sync();toast('Заказ '+o.no+' принят. Следите за дроном на карте')};
+$('cancel').onclick=()=>{const o=S.orders.find(o=>o.fl.includes(sel));if(!o)return;o.off=1;save();pickSel();tabs();panel();toast('Заказ '+o.no+' отменён')};
+const oSt=o=>o.off?'Отменён':o.fl.every(f=>SG.indexOf(f.st)>5)?'Доставлен':o.fl.some(f=>SG.indexOf(f.st)>2)?'В пути':'Готовится';
+$('ordersB').onclick=()=>{$('ordIn').innerHTML=S.orders.map((o,i)=>`<div style="display:grid;gap:8px"><div class="kt"><span>Заказ ${o.no}</span><span>${oSt(o)}</span></div><p class="small soft">${new Date(o.at).toLocaleString('ru-RU',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})}, ${esc(aName(o.adr))}${o.syn?'':'. Администратору пока не передан'}</p><p>${o.items.map(c=>esc(c.n||D[c.id]?.n||'Блюдо')+(c.q>1?' × '+c.q:'')).join(', ')}</p><div class="top"><b>${som(o.t)}</b><button class="btn alt" data-r="${i}">Повторить</button></div></div>`).join('')||'<p>Здесь появятся ваши заказы: их можно будет повторить одним касанием.</p>';$('dOrd').showModal()};
+$('ordIn').onclick=e=>{const r=e.target.dataset.r;if(r){const l=S.orders[r].items.filter(c=>D[c.id]&&!D[c.id].hid&&!D[c.id].del);l.forEach(c=>addC(c.id,c.o.filter(i=>D[c.id].x[i]),c.q));if(l.length<S.orders[r].items.length)toast('Часть блюд сейчас не продаётся');$('dOrd').close();openCart()}};
+
+/* ---------- Кабинет администратора ----------
+База: menu/d<id> и conf/main читают все, меняют владелец и редакторы; costs и log видят только они; orders/<покупатель> видят сам покупатель и администраторы; ostat (решения по заказам) читают все; sec/pin и clients только администраторы. */
+let db=null,assets=null,adm='wait',tab=3,ed=null,pend=null,dirty=0;const costs={};let ords=[],logs=[],uid=null,pin=null,seen=null,shown=50,ost={};
+const put=async(path,data,how='set')=>{try{await db.doc(path)[how](data);return true}catch(e){toast('Не сохранилось: '+(e&&e.message||'нет доступа'));return false}};
+const note=t=>put('log/'+Date.now()+'-'+Math.random().toString(36).slice(2,7),{at:Date.now(),t});
+const raw=d=>({n:d.n,k:d.k,p:d.p,w:d.w,m:d.m,t:d.t,x:d.x.map(x=>({n:x[0],p:x[1],w:x[2]})),pop:d.pop,hid:!!d.hid,del:!!d.del,img:d.img||''});
+const pct=n=>Math.round(n*100)+'%';
+/* Коридор цены: снизу минимальная маржа и рынок минус допуск, сверху рынок плюс допуск */
+const advise=(p,c,mk)=>{if(!(c>0))return{s:'none',h:'Нет себестоимости',t:'Впишите её, чтобы получить совет'};if(!(p>0))return{s:'none',h:'Нет цены',t:''};
+ const z=c+C.pack,m=1-z/p,fl=z/(1-C.min/100),tg=z/(1-C.tgt/100),lo=mk>0?Math.max(fl,mk*(1-C.tol/100)):fl,hi=mk>0?Math.max(lo,mk*(1+C.tol/100)):z/(1-Math.min(92,C.tgt+15)/100),st=C.step/100;
+ if(p>=lo-.5&&p<=hi+.5)return{s:'ok',m,h:'Цена оптимальна',t:mk>0?'Маржа '+pct(m)+', '+(Math.abs(p/mk-1)<.005?'на уровне рынка':pct(Math.abs(p/mk-1))+(p>mk?' выше рынка':' ниже рынка')):'Маржа '+pct(m)};
+ const best=Math.min(hi,Math.max(lo,tg)),low=p<lo;let r=low?Math.ceil(best/10)*10:Math.floor(best/10)*10,part=false;
+ if(low){const cap=Math.max(p+10,Math.floor(p*(1+st)/10)*10);if(r>cap){r=cap;part=true}}else{const cap=Math.min(p-10,Math.ceil(p*(1-st)/10)*10);if(r<cap){r=cap;part=true}r=Math.max(10,r)}
+ const q=Math.max(0,1-C.el*(r/p-1)),was=p-z,now=(r-z)*q,f=was>0?now/was-1:null;
+ return{s:low?'low':'high',m,r,h:low?'Дёшево':'Дорого',t:(m<C.min/100?'Маржа '+pct(m)+' ниже минимума '+C.min+'%':mk>0?pct(Math.abs(p/mk-1))+(low?' ниже рынка':' выше рынка'):'Маржа '+pct(m)+', можно снизить и продавать больше')+(part?'. Это первый шаг':'')+(f==null?'':'. Прогноз прибыли '+(f>=0?'+':'−')+Math.round(Math.abs(f)*100)+'%')}};
+const cost=id=>costs['d'+id]||{c:0,mk:0},adv=d=>advise(d.p,cost(d.id).c,cost(d.id).mk),act=()=>D.filter(d=>!d.del&&!d.hid),need=()=>act().filter(d=>adv(d).r);
+const setPrice=async(d,p,why)=>{const o=d.p;if(!(p>0)||p===o)return true;const ok=await put('menu/d'+d.id,S.menu['d'+d.id]?{p}:{...raw(d),p},S.menu['d'+d.id]?'update':'set');if(ok)await note(`${d.n}: цена ${som(o)} → ${som(p)}${why?' ('+why+')':''}`);return ok};
+let busy=false;const auto=async()=>{if(!C.auto||busy||adm!='yes')return;busy=true;const l=need().map(d=>[d,adv(d).r]);for(const[d,r]of l)if(!await setPrice(d,r,'автоматически'))break;busy=false;if(l.length)toast('Автоцены обновили '+pl(l.length,'цену','цены','цен'))};
+/* Передача заказа администратору: свой документ у каждого покупателя, пишем при новом заказе и при смене этапа */
+let syB=0;const sync=async()=>{if(!db||!uid||syB)return;syB=1;try{for(const o of [...S.orders].reverse()){const ph=oSt(o);if(o.syn==ph)continue;const w=o.who||{},ref=db.doc('orders/'+uid),k='o'+o.id,v={id:o.id,no:o.no,at:o.at,t:Math.round(o.t),ph,n:w.n||'',p:w.p||'',c:w.c||'',w:w.w||0,a:aName(o.adr)||'',pl:o.place||'',pay:o.pay||'',dr:o.fl.length,it:o.items.map(c=>({id:c.id,n:c.n||D[c.id]?.n||'Блюдо',q:c.q,p:Math.round(c.p||0),x:(c.o||[]).map(i=>D[c.id]?.x[i]?.[0]||'').filter(Boolean)}))};
+ const s=await ref.get();if(!s.exists)await ref.set({[k]:v});else{const a=s.data();if(a[k]?.del)Object.assign(v,{n:'',p:'',a:'',c:'',del:1});const ks=Object.keys(a);if(ks.length>=150&&!a[k]){const b={};ks.sort((x,y)=>(a[y].at||0)-(a[x].at||0)).slice(0,120).forEach(q=>b[q]=a[q]);b[k]=v;await ref.set(b)}else await ref.update({[k]:v})}o.syn=ph;save()}}catch(e){}syB=0};
+const applyOst=()=>{let ch=0;for(const o of S.orders){const a=ost['o'+o.id]?.st,now=oSt(o);if(a=='Отменён'&&!o.off&&now!='Доставлен'){o.off=1;ch=1;toast('Ресторан отменил заказ '+o.no)}else if(a=='Доставлен'&&!o.off&&now!='Доставлен'){o.fl.forEach(f=>f.st='done');ch=1;toast('Заказ '+o.no+' доставлен')}}if(ch){save();pickSel();tabs();panel();sync()}};
+const stO=o=>o.ph=='Отменён'?o.ph:ost['o'+o.id]?.st||o.ph,PH=['Готовится','В пути','Доставлен','Отменён'],isA=o=>PH.indexOf(stO(o))<2;
+const rdO=s=>{const l=[];s.docs.forEach(d=>{for(const[ky,o]of Object.entries(d.data()||{}))if(o&&typeof o=='object'&&+o.id)l.push({...o,u:d.id,ky,id:+o.id,at:num(o.at,0,1e14,0),t:num(o.t,0,1e8,0),w:num(o.w,0,600,0),dr:num(o.dr,0,99,0),ph:PH.includes(o.ph)?o.ph:PH[0],it:(Array.isArray(o.it)?o.it:[]).map(i=>({id:+i?.id||0,n:String(i?.n??''),q:num(i?.q,0,999,0),p:num(i?.p,0,1e6,0),x:Array.isArray(i?.x)?i.x:[]}))})});return l.sort((a,b)=>b.at-a.at)};
+const day=t=>new Date(t).toDateString()==new Date().toDateString();
+function ordR(){const q=$('oq').value.trim().toLowerCase(),dg=q.replace(/\D/g,''),f=$('os').value,l=ords.filter(o=>(!f||(f=='a'?isA(o):stO(o)==f))&&(!q||[o.no,o.n,o.p,o.a].join(' ').toLowerCase().includes(q)||(dg.length>3&&String(o.p).replace(/\D/g,'').includes(dg)))),ac=document.activeElement?.dataset?.oa;
+ $('ol').innerHTML=l.slice(0,shown).map(o=>{const st=stO(o),tel=String(o.p||'').replace(/[^\d+]/g,'');return`<article class="or"><div><b>№ ${esc(o.no)}</b><span class="soft small">${new Date(o.at).toLocaleString('ru-RU',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})}</span><span class="st${isA(o)?' a':''}">${st}</span></div><div><b>${esc(o.del?'Данные удалены':o.n||'Имя не указано')}</b>${tel?`<a href="tel:${tel}">${esc(o.p)}</a>`:''}<span>${esc(o.a)}</span><span class="soft small">${esc(o.pl)}${o.w?', через '+o.w+' мин':''}</span>${o.c?`<span class="small">Комментарий: ${esc(o.c)}</span>`:''}</div><div class="w">${o.it.map(i=>`<span>${esc(i.n)} × ${i.q}${i.x.length?`<span class="soft small">, ${esc(i.x.join(', '))}</span>`:''}</span>`).join('')}</div><div class="w"><b>${som(o.t)}</b><span class="soft small">${esc(o.pay)}${o.dr?', '+pl(o.dr,'дрон','дрона','дронов'):''}</span>${isA(o)?`<button data-oa="d${o.id}">Отметить доставленным</button><button data-oa="c${o.id}">Отменить заказ</button>`:''}</div></article>`}).join('')+(l.length>shown?'<button class="btn alt" id="oMore" style="margin-top:16px">Показать ещё</button>':'')||`<p>${ords.length?'По этим условиям заказов нет.':'Заказов пока нет. Новый появится здесь сразу после оформления.'}</p>`;
+ if(ac)$('ol').querySelector(`[data-oa="${ac}"]`)?.focus()}
+/* Клиенты: собираются из заказов по номеру телефона, правки и заметки лежат в clients/<номер> */
+const pk=p=>{let d=String(p||'').replace(/\D/g,'');if(d.length==10&&d[0]=='0')d='996'+d.slice(1);else if(d.length==9)d='996'+d;return d.length>=9&&d.length<=15?d:''};
+let cldb={},kid=null,cshown=50;const clients=()=>{const m={};for(const o of ords){const k=pk(o.p);if(!k)continue;const c=m[k]??={k,n:'',p:o.p,os:[],sum:0,cnt:0,at:o.at,ad:[]};c.os.push(o);if(!c.n)c.n=o.n;if(stO(o)!='Отменён'){c.cnt++;c.sum+=o.t}if(o.a&&!c.ad.includes(o.a))c.ad.push(o.a)}
+ for(const k in cldb){const e=cldb[k],c=m[k]??={k,n:'',p:e.p||'+'+k,os:[],sum:0,cnt:0,at:num(e.at,0,1e14,0),ad:[]};if(e.n)c.n=e.n;c.g=e.g||'';c.c=e.c||''}return Object.values(m)};
+const TG={v:'VIP',b:'Проблемный'},fav=c=>{const m={};c.os.forEach(o=>stO(o)!='Отменён'&&o.it.forEach(i=>m[i.n]=(m[i.n]||0)+i.q));return Object.entries(m).sort((a,b)=>b[1]-a[1]).slice(0,3)},dt=t=>t?new Date(t).toLocaleDateString('ru-RU',{day:'numeric',month:'short',year:'numeric'}):'';
+function cliR(){const q=$('cq').value.trim().toLowerCase(),dg=q.replace(/\D/g,''),f=$('cf').value,so=+$('cs').value,al=clients(),l=al.filter(c=>(!f||(f=='r'?c.cnt>2:c.g==f))&&(!q||[c.n,c.p,c.c,...c.ad].join(' ').toLowerCase().includes(q)||(dg.length>3&&(c.k.includes(dg)||c.k.includes(dg.replace(/^0/,'996')))))).sort((a,b)=>so==1?b.sum-a.sum:so==2?b.cnt-a.cnt:b.at-a.at);
+ $('cl').innerHTML=(l.length?'<div class="cr2 hd"><span>Клиент</span><span>Последний адрес</span><span>Заказов</span><span>Потратил</span><span>Был у нас</span><span></span></div>':'')+l.slice(0,cshown).map(c=>`<div class="cr2"><div class="w"><b>${esc(c.n||'Имя не указано')}</b>${TG[c.g]?` <span class="tg">${TG[c.g]}</span>`:''}<br><a href="tel:+${c.k}">${esc(c.p)}</a></div><div class="w">${esc(c.ad[0]||'Адреса пока нет')}${c.c?`<br><span class="soft small">${esc(c.c)}</span>`:''}</div><div><small>Заказов</small>${c.cnt}</div><div><small>Потратил</small>${som(c.sum)}</div><div><small>Был у нас</small>${c.os.length?dt(c.at):'не заказывал'}</div><button class="w" data-c="${c.k}">Открыть</button></div>`).join('')+(l.length>cshown?'<button class="btn alt" id="cMore" style="margin-top:16px">Показать ещё</button>':'')||`<p>${al.length?'По этим условиям клиентов нет.':'Клиентов пока нет. Они появятся здесь после первого заказа с телефоном.'}</p>`;return al}
+function openCl(k){kid=k;const c=k&&clients().find(c=>c.k==k);$('kT').textContent=c?'Клиент':'Новый клиент';$('k_n').value=c?c.n:'';$('k_p').value=c?c.p:'';$('k_p').readOnly=!!c;$('k_g').value=c&&c.g||'';$('k_c').value=c&&c.c||'';$('kE').textContent='';$('kD').hidden=!c;const fv=c?fav(c):[];
+ $('kI').innerHTML=c&&c.os.length?`<p>${pl(c.cnt,'заказ','заказа','заказов')} на ${som(c.sum)}, средний чек ${som(c.cnt?Math.round(c.sum/c.cnt):0)}</p>${fv.length?`<p><b>Любит:</b> ${fv.map(x=>esc(x[0])+' × '+x[1]).join(', ')}</p>`:''}<p><b>Адреса:</b> ${c.ad.slice(0,5).map(esc).join('; ')||'нет'}</p><div><b>Последние заказы</b>${c.os.slice(0,10).map(o=>`<div class="lg"><time>${dt(o.at)}</time><span style="flex:1">№ ${esc(o.no)}, ${stO(o).toLowerCase()}</span><b>${som(o.t)}</b></div>`).join('')}</div>`:'';$('dCl').showModal()}
+$('cq').oninput=$('cs').onchange=$('cf').onchange=()=>{cshown=50;cliR()};$('cNew').onclick=()=>openCl(null);$('cl').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id=='cMore'){cshown+=50;cliR()}else openCl(b.dataset.c)};
+$('cfm').onsubmit=async e=>{e.preventDefault();const k=kid||pk($('k_p').value),er=t=>$('kE').textContent=t;if(!k){$('k_p').focus();return er('Проверьте телефон: нужно не меньше 9 цифр')}if(!kid&&clients().some(c=>c.k==k))return er('Клиент с таким телефоном уже есть');const v={n:$('k_n').value.trim(),p:$('k_p').value.trim(),g:$('k_g').value,c:$('k_c').value.trim(),at:num(cldb[k]?.at,1,1e14,Date.now())};$('kS').disabled=true;const ok=await put('clients/'+k,v);$('kS').disabled=false;if(!ok)return;const nw=!kid;cldb[k]=v;$('dCl').close();toast(nw?'Клиент добавлен':'Сохранено');admR()};
+$('kD').onclick=()=>{const k=kid,c=clients().find(c=>c.k==k);if(!c)return;ask('Удалить данные клиента?','<p>Имя, телефон, адреса, комментарии и заметка исчезнут из базы и заказов. Состав и суммы заказов останутся для статистики. Отменить это нельзя.</p>','Удалить данные',async()=>{for(const o of c.os)if(!await put('orders/'+o.u,{[o.ky]:{id:o.id,no:o.no??0,at:o.at,t:o.t,ph:o.ph,n:'',p:'',c:'',a:'',w:o.w,pl:'',pay:String(o.pay||''),dr:o.dr,del:1,it:o.it}},'update'))return;if(cldb[k]){try{await db.doc('clients/'+k).delete()}catch(e){return toast('Заметка не удалилась, попробуйте ещё раз')}delete cldb[k]}$('dCl').close();toast('Данные клиента удалены');note('Удалены данные одного клиента');admR()})};
+const setO=async(o,st)=>{if(await put('ostat/o'+o.id,{st,at:Date.now()})){ost['o'+o.id]={st};note('Заказ '+o.no+': '+st.toLowerCase());admR()}};
+const sold=()=>{const m={},t=Date.now()-30*864e5;let sum=0,n=0;for(const s of ords)if(s.at>t&&stO(s)!='Отменён'){n++;sum+=s.t;for(const i of s.it)m[i.id]=(m[i.id]||0)+i.q}return{m,sum,n}};
+function admR(){const yes=adm=='yes';$('admA').hidden=$('admT').hidden=!yes;$('admM').hidden=yes;
+ $('admMsg').textContent=adm=='wait'?'Проверяем доступ…':adm=='no'?'Кабинет доступен владельцу сайта и редакторам. Войдите в Claude под их учётной записью.':'База сайта сейчас недоступна. Откройте страницу в Claude под своей учётной записью и попробуйте ещё раз.';if(!yes)return;
+ $('admT').innerHTML=[['Заказы'+(ords.filter(isA).length?' '+ords.filter(isA).length:''),3],['Клиенты',4],['Товары',0],['Настройки',1],['Журнал',2]].map(([t,i])=>`<button data-t="${i}" aria-pressed="${i==tab}">${t}</button>`).join('');[0,1,2,3,4].forEach(i=>$('s'+i).hidden=i!=tab);
+ const a=act(),w=a.filter(d=>cost(d.id).c>0&&d.p>0),q=sold(),nd=need();
+ const td=ords.filter(o=>day(o.at)&&stO(o)!='Отменён');$('kpi').innerHTML=(tab==3?[[ords.filter(isA).length,'активных сейчас'],[td.length,'заказов сегодня'],[som(td.reduce((s,o)=>s+o.t,0)),'выручка сегодня'],[som(q.sum),'выручка за 30 дней, '+pl(q.n,'заказ','заказа','заказов')]]:[[a.length,'товаров в продаже'],[w.length?pct(w.reduce((s,d)=>s+1-(cost(d.id).c+C.pack)/d.p,0)/w.length):'—','средняя маржа'],[nd.length,'цены требуют внимания'],[som(q.sum),'выручка за 30 дней, '+pl(q.n,'заказ','заказа','заказов')]]).map(k=>`<div><b>${k[0]}</b>${k[1]}</div>`).join('');
+ ordR();const cs=cliR();if(tab==4)$('kpi').innerHTML=[[cs.length,'клиентов в базе'],[cs.filter(c=>c.cnt>1).length,'заказали повторно'],[cs.filter(c=>c.os.length&&c.os[c.os.length-1].at>Date.now()-30*864e5).length,'новых за 30 дней'],[som((n=>n?Math.round(cs.reduce((s,c)=>s+c.sum,0)/n):0)(cs.reduce((s,c)=>s+c.cnt,0))),'средний чек']].map(k=>`<div><b>${k[0]}</b>${k[1]}</div>`).join('');$('aAll').hidden=!nd.length;$('aAll').textContent='Применить все советы: '+nd.length;
+ if($('al').contains(document.activeElement)&&document.activeElement.tagName=='INPUT'){dirty=1;return}dirty=0;
+ const f=+$('af').value,s=$('aq').value.trim().toLowerCase(),l=D.filter(d=>(f==2?d.hid||d.del:!d.del&&(f==1?!d.hid&&adv(d).r:1))&&(!s||(d.n+' '+d.t).toLowerCase().includes(s)));
+ $('al').innerHTML=(l.length?'<div class="ar hd"><span>Товар</span><span>Цена</span><span>Затраты</span><span>Рынок</span><span>Маржа</span><span>Продано</span><span>Совет</span><span></span></div>':'')+l.map(d=>{const c=cost(d.id),v=adv(d),off=d.hid||d.del;return`<div class="ar${off?' off':''}"><button class="nm" data-e="${d.id}">${svg(d)}<span>${esc(d.n)}<small>${d.del?'Удалён':d.hid?'Снят с продажи':esc(K[d.k].n)}</small></span></button>
+ <label><span>Цена</span><input type="number" min="1" inputmode="numeric" data-i="p" data-id="${d.id}" value="${d.p}" aria-label="Цена: ${esc(d.n)}"></label><label><span>Себестоимость</span><input type="number" min="0" inputmode="numeric" data-i="c" data-id="${d.id}" value="${c.c||''}" placeholder="—" aria-label="Себестоимость: ${esc(d.n)}"></label><label><span>Рынок</span><input type="number" min="0" inputmode="numeric" data-i="mk" data-id="${d.id}" value="${c.mk||''}" placeholder="—" aria-label="Цена на рынке: ${esc(d.n)}"></label>
+ <div class="v"><small>Маржа</small>${v.m==null?'—':pct(v.m)}</div><div class="v"><small>Продано</small>${q.m[d.id]||0}</div><div class="ad ${v.s}"><div><b>${v.h}</b><br>${v.t}${c.ex?'<br><span class="soft">Затраты и рынок: пример</span>':''}</div>${v.r&&!off?`<button data-g="${d.id}">Поставить ${som(v.r)}</button>`:''}</div><div class="ac"><button data-${off?'b':'e'}="${d.id}">${off?'Вернуть':'Изменить'}</button></div></div>`}).join('')+(l.length?'':`<p>${f==1?'Все цены в коридоре, вмешательство не нужно.':f==2?'Снятых и удалённых товаров нет.':'Ничего не найдено.'}</p>`);
+ $('lg').innerHTML=logs.map(x=>`<div class="lg"><time>${new Date(+x.at||0).toLocaleString('ru-RU',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})}</time><span>${esc(x.t)}</span></div>`).join('')||'<p>Здесь появятся изменения цен, товаров и настроек.</p>'}
+/* Настройки */
+const F1=[['tgt','Целевая маржа, %',10,90,'К ней стремится совет'],['min','Минимальная маржа, %',0,85,'Ниже неё цена считается низкой'],['tol','Допуск к рынку, %',0,50,'Насколько можно отличаться от конкурентов'],['step','Шаг изменения, %',1,50,'Не больше за один раз'],['pack','Упаковка на порцию, сом',0,500,'Добавляется к себестоимости'],['el','Чувствительность спроса',0,5,'1,2: при росте цены на 10% продажи падают на 12%']],F2=[['fee','Цена рейса, сом',0,5000,''],['free','Бесплатно от суммы, сом',0,100000,''],['code','Промокод',0,0,''],['pct','Скидка по промокоду, %',0,90,'']];
+const setUI=()=>{const f=a=>a.map(q=>`<label>${q[1]}<input id="c_${q[0]}" ${q[0]=='code'?'maxlength="20"':`type="number" step="any" min="${q[2]}" max="${q[3]}"`} value="${esc(C[q[0]])}"><small>${q[4]}</small></label>`).join('');$('set1').innerHTML=f(F1);$('set2').innerHTML=f(F2);$('set3').innerHTML=K.map((k,i)=>`<label>Кухня ${i+1}<input id="c_k${i}" maxlength="40" value="${esc(k.n)}"></label>`).join('');$('c_auto').checked=C.auto};
+$('sf').onsubmit=async e=>{e.preventDefault();const np=$('c_pin').value.trim();if(np){if(!/^\d{4,12}$/.test(np)){$('c_pin').focus();return toast('ПИН-код: от 4 до 12 цифр')}if(!await put('sec/pin',{v:np}))return;pin=np;$('c_pin').value='';note('Изменён ПИН-код')}const o={auto:$('c_auto').checked,code:$('c_code').value.trim(),kn:K.map((k,i)=>$('c_k'+i).value.trim()||k.n)};for(const q of[...F1,...F2])if(q[0]!='code')o[q[0]]=num($('c_'+q[0]).value,q[2],q[3],C[q[0]]);if(o.tgt<o.min)o.tgt=o.min;if(await put('conf/main',o)){setConf(o);menu();cart();setUI();admR();toast('Настройки сохранены');await note('Изменены настройки');auto()}};
+/* Таблица */
+$('admT').onclick=e=>{const b=e.target.closest('button');if(b){tab=+b.dataset.t;if(tab==1)setUI();admR()}};$('aq').oninput=$('af').onchange=admR;
+$('al').addEventListener('focusout',()=>setTimeout(()=>{if(dirty)admR()},60));
+$('al').onchange=async e=>{const t=e.target,d=D[t.dataset.id],k=t.dataset.i;if(!d||!k)return;const v=Math.round(num(t.value,k=='p'?1:0,100000,0));if(k=='p'){if(!(+t.value>0)){t.value=d.p;return toast('Цена должна быть больше нуля')}if(await setPrice(d,v))toast('Цена сохранена')}else{const c={...cost(d.id),[k]:v},q={c:c.c||0,mk:c.mk||0};if(await put('costs/d'+d.id,q)){costs['d'+d.id]=q;toast('Сохранено');auto()}}admR()};
+$('al').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const t=b.dataset;if(t.e)edit(+t.e);else if(t.g){b.disabled=true;const d=D[t.g];if(await setPrice(d,adv(d).r,'по совету'))toast('Новая цена: '+d.n)}else if(t.b){const d=D[t.b];if(await put('menu/d'+d.id,{...raw(d),hid:false,del:false})){toast(d.n+' снова в продаже');note(d.n+': возвращён в продажу')}}};
+const ask=(t,b,y,f)=>{$('qT').textContent=t;$('qB').innerHTML=b;$('qY').textContent=y;$('qY').onclick=()=>{$('dAsk').close();f()};$('dAsk').showModal()};
+$('aAll').onclick=()=>{const l=need().map(d=>[d,adv(d).r]);ask('Изменить '+pl(l.length,'цену','цены','цен')+'?',l.map(([d,r])=>`<div class="lg"><span style="flex:1">${esc(d.n)}</span><b>${som(d.p)} → ${som(r)}</b></div>`).join(''),'Изменить цены',async()=>{let n=0;for(const[d,r]of l){if(!await setPrice(d,r,'по совету'))break;n++}toast('Обновили '+pl(n,'цену','цены','цен'))})};
+/* Карточка товара */
+const EF=['n','k','t','p','c','mk','w','m'];
+function edit(id){const d=D[id],c=cost(id);openEd(d?{...raw(d),id,w:Math.round(d.w*1000),c:c.c||'',mk:c.mk||'',x:raw(d).x.map(x=>({...x,w:Math.round(x.w*1000)}))}:{id:null,n:'',k:0,t:'',p:'',c:'',mk:'',w:300,m:10,x:[],pop:5,hid:false,del:false,img:''})}
+function openEd(o){ed=o;$('eT').textContent=o.id==null?'Новый товар':'Товар';$('e_k').innerHTML=K.map((k,i)=>`<option value="${i}">${esc(k.n)}</option>`).join('');EF.forEach(f=>$('e_'+f).value=o[f]);$('e_hid').checked=o.hid;$('eUp').hidden=!assets;$('eErr').textContent='';$('eDel').hidden=o.id==null;$('eDel').textContent='Удалить товар';edX();edU();if(!$('dEd').open)$('dEd').showModal()}
+const edX=()=>$('eXs').innerHTML=ed.x.map((x,i)=>`<div class="xr"><input data-x1="${i}" data-f="n" value="${esc(x.n)}" maxlength="40" placeholder="Например: острый соус" aria-label="Название добавки"><input data-x1="${i}" data-f="p" type="number" min="0" value="${+x.p||0}" aria-label="Цена добавки"><input data-x1="${i}" data-f="w" type="number" min="0" value="${+x.w||0}" aria-label="Вес добавки, г"><button type="button" class="x" data-xd="${i}" aria-label="Убрать добавку">×</button></div>`).join('')||'<p class="hint">Добавок нет.</p>';
+const edU=()=>{const v=advise(+ed.p,+ed.c,+ed.mk);$('eAd').className='ad '+v.s;$('eAd').innerHTML=`<div><b>${v.h}</b><br>${v.t}</div>`+(v.r?`<button type="button" id="eG">Поставить ${som(v.r)}</button>`:'');if(v.r)$('eG').onclick=()=>{ed.p=v.r;$('e_p').value=v.r;edU()};$('ePic').innerHTML=svg({id:ed.id??-1,img:ed.img})};
+$('ef').oninput=e=>{const t=e.target;if(t.dataset.x1!=null)ed.x[t.dataset.x1][t.dataset.f]=t.value;else if(t.id!='eFile'){EF.forEach(f=>ed[f]=$('e_'+f).value);ed.hid=$('e_hid').checked;$('eErr').textContent='';edU()}};
+$('eAdd').onclick=()=>{if(ed.x.length<12){ed.x.push({n:'',p:0,w:0});edX()}};$('eXs').onclick=e=>{const i=e.target.dataset.xd;if(i!=null){ed.x.splice(i,1);edX()}};
+$('eX').onclick=()=>{$('dEd').close()};$('dEd').onclose=()=>{ed=null};
+$('eFile').onchange=async()=>{const f=$('eFile').files[0],me=ed;if(!f||!assets)return;$('eErr').textContent='Загружаем фото…';try{let b=f;const im=await createImageBitmap(f),s=Math.min(1,1200/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);b=await new Promise(r=>c.toBlob(r,'image/jpeg',.86))||f;const a=await assets.upload(b);if(ed===me){ed.img=a.id;edU();$('eErr').textContent=''}}catch(x){$('eErr').textContent='Фото не загрузилось: '+(x&&x.message||'попробуйте другой файл')}$('eFile').value=''};
+$('ef').onsubmit=async e=>{e.preventDefault();const o=ed,er=(i,t)=>{$('eErr').textContent=t;$(i).focus()};if(!String(o.n).trim())return er('e_n','Напишите название');if(!(+o.p>0))return er('e_p','Цена должна быть больше нуля');if(!(+o.w>0&&+o.w<=2500))return er('e_w','Вес порции: от 1 до 2500 г, больше дрон не поднимет');if(!(+o.m>0))return er('e_m','Укажите время готовки');
+ const nw=o.id==null,id=nw?Math.max(99,...D.map(d=>d?d.id:0),...Object.keys(S.menu).map(k=>+k.slice(1)||0))+1:o.id,was=D[id],b={n:String(o.n).trim(),k:+o.k,p:Math.round(+o.p),w:+o.w/1000,m:Math.round(+o.m),t:String(o.t).trim(),x:o.x.filter(x=>String(x.n).trim()).map(x=>({n:String(x.n).trim(),p:Math.round(+x.p||0),w:(+x.w||0)/1000})),pop:+o.pop||5,hid:!!o.hid,del:false,img:o.img||''};
+ $('eSave').disabled=true;const q={c:Math.round(+o.c||0),mk:Math.round(+o.mk||0)},ok=await put('menu/d'+id,b)&&await put('costs/d'+id,q);$('eSave').disabled=false;if(!ok)return;costs['d'+id]=q;$('dEd').close();toast(nw?'Товар добавлен в меню':'Товар сохранён');
+ const ch=nw?['добавлен, цена '+som(b.p)]:[was.p!=b.p&&`цена ${som(was.p)} → ${som(b.p)}`,was.n!=b.n&&'новое название, раньше «'+was.n+'»',was.t!=b.t&&'изменён состав',was.hid!=b.hid&&(b.hid?'снят с продажи':'возвращён в продажу'),was.w!=b.w&&'изменён вес',was.img!=b.img&&'новое фото'].filter(Boolean);note(b.n+': '+(ch.join(', ')||'сохранён'));admR();auto()};
+$('eDel').onclick=()=>{const o=ed;ask('Удалить «'+o.n+'»?','<p>Товар исчезнет из меню. Вернуть его можно в списке «Снятые и удалённые».</p>','Удалить',async()=>{const d=D[o.id];if(await put('menu/d'+o.id,{...raw(d),del:true})){$('dEd').close();toast('Товар удалён из меню');note(d.n+': удалён')}})};
+$('aNew').onclick=()=>edit(null);
+/* Вход: три касания логотипа, затем ПИН-код из базы (его читают только администраторы) */
+let tp=[],pinN=0,till=0;$('logo').addEventListener('click',()=>{const n=performance.now();tp=tp.filter(t=>n-t<1500);tp.push(n);if(tp.length>2){tp=[];$('pin').value='';$('pinE').textContent='';$('dPin').showModal();$('pin').focus()}});
+$('pin').oninput=()=>$('pinE').textContent='';
+$('pf').onsubmit=e=>{e.preventDefault();const er=t=>$('pinE').textContent=t,left=Math.ceil((till-Date.now())/1000);if(left>0)return er('Слишком много попыток. Подождите '+left+' с');if(adm!='yes')return er(adm=='wait'?'Проверяем доступ, попробуйте через пару секунд':adm=='no'?'Этот аккаунт не администратор. Попросите владельца сделать вас редактором.':'База сайта недоступна. Откройте сайт в Claude под своим аккаунтом.');if(!pin)return er('ПИН-код ещё не загрузился, попробуйте снова');
+ if($('pin').value.trim()!=pin){$('pin').value='';if(++pinN>4){pinN=0;till=Date.now()+6e4}$('pin').focus();return er('Неверный ПИН-код')}pinN=0;$('pin').value='';$('dPin').close();tab=3;admR();$('dAdm').showModal();auto()};
+$('oq').oninput=$('os').onchange=()=>{shown=50;ordR()};
+$('ol').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id=='oMore'){shown+=50;return ordR()}const a=b.dataset.oa,o=ords.find(o=>o.id==a.slice(1));if(!o)return;if(a[0]=='d')setO(o,'Доставлен');else ask('Отменить заказ '+o.no+'?','<p>Покупатель увидит, что заказ отменён. Вернуть его будет нельзя.</p>','Отменить заказ',()=>setO(o,'Отменён'))};
+/* Подключение: без базы сайт работает на исходном меню */
+async function connect(){const use=window.claude&&window.claude.use,slow=setTimeout(()=>{if(adm=='wait'){adm='off';admR()}},12000);admR();
+ try{db=use?await window.claude.use('db'):null}catch(e){db=null}if(!db){clearTimeout(slow);adm='off';return admR()}
+ db.collection('menu').onSnapshot(s=>{if(!s.docs.length&&s.metadata&&s.metadata.fromCache)return;const m={};s.docs.forEach(d=>m[d.id]=d.data());setMenu(m);save();menu();cart();admR()},()=>{});
+ db.collection('ostat').onSnapshot(s=>{ost={};s.docs.forEach(d=>ost[d.id]=d.data());applyOst();admR()},()=>{});
+ window.claude.use('user').then(async u=>{uid=u?await u.id():null;sync();setInterval(sync,3000)}).catch(()=>{});
+ db.doc('conf/main').onSnapshot(s=>{if(s.exists){setConf(s.data());save();menu();cart();admR()}},()=>{});
+ try{const s=await db.collection('costs').get();adm=s.docs.length?'yes':'no'}catch(e){adm='no'}clearTimeout(slow);admR();if(adm!='yes')return;
+ db.collection('costs').onSnapshot(s=>{if(!s.docs.length)return;s.docs.forEach(d=>costs[d.id]=d.data());admR()},()=>{});
+ db.doc('sec/pin').onSnapshot(s=>{if(s.exists)pin=String(s.data().v)},()=>{});
+ db.collection('clients').onSnapshot(s=>{cldb={};s.docs.forEach(d=>cldb[d.id]=d.data());admR()},()=>{});
+ db.collection('orders').onSnapshot(s=>{ords=rdO(s);const ids=new Set(ords.map(o=>o.id));if(seen&&$('dAdm').open){const nw=ords.filter(o=>!seen.has(o.id));if(nw.length)toast(nw.length>1?'Новых заказов: '+nw.length:'Новый заказ '+nw[0].no+', '+som(nw[0].t))}if(!s.metadata?.fromCache)seen=ids;admR()},()=>{});
+ db.collection('log').orderBy('at','desc').limit(80).onSnapshot(s=>{logs=s.docs.map(d=>d.data());admR()},()=>{});
+ try{assets=await window.claude.use('assets')}catch(e){}if(ed)$('eUp').hidden=!assets;
+ if(pend){const p=pend;pend=null;$('dAdm').showModal();if(p.ed)openEd(p.ed)}}
+
+/* ---------- Запуск ---------- */
+function start(d){if(d&&d.S)load(d.S);if(d&&d.A)pend=d.A;setMenu(S.menu||{});setConf(S.conf);connect();S.orders.forEach(o=>o.fl.forEach(f=>f.mine=1));pickSel();menu();cart();fillF();wxUI();adrUI();night=isDark();if(!location.hash&&d&&d.V)history.replaceState(null,'','#'+d.V);pageR();size();tabs();panel();
+ const ro=new ResizeObserver(size);ro.observe(cv);
+ const re=()=>{night=isDark()};new MutationObserver(re).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});matchMedia('(prefers-color-scheme:dark)').addEventListener('change',re);
+ let vis=true;const io=new IntersectionObserver(e=>vis=e[0].isIntersecting);io.observe(cv);
+ let last=performance.now(),lp=0,ls=0;const tick=t=>{let dt=Math.min(300,Math.max(0,(t-last)/1000))*S.sp;last=t;while(dt>0){const q=Math.min(2,dt);dt-=q;mine().forEach(f=>step(f,q));amb.forEach((f,i)=>{step(f,q);if(f.st=='done'){const n=fresh(),no=f.no;delete f.v;Object.assign(f,n,{no})}})}
+  if(sel.mine&&sel.st=='done'){const o=liveO();if(o){sel=o.fl.find(f=>f.st!='done');tabs()}}
+  if(follow&&vw){const p=pos(sel);view.x+=(p.x-view.x)*.12;view.y+=(p.y-view.y)*.12;clamp()}
+  if(vis&&vw)draw(t);if(t-lp>200){lp=t;panel()}if(t-ls>3000&&liveO()){ls=t;save()}requestAnimationFrame(tick)};requestAnimationFrame(tick)}
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({S:JSON.parse(JSON.stringify(S)),V:pgV=='home'?'':pgV,A:$('dAdm').open?{ed:ed?JSON.parse(JSON.stringify(ed)):null}:null}));hot?.ready?hot.ready(start):start(hot?.data??{});
+}
+</script>
+</body>
+</html>
