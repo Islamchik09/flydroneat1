@@ -1,27 +1,30 @@
 rules_version = '2';
 service cloud.firestore {
-  match /databases/{database}/documents {
-    // Администратор: пользователь, которого вы создали в Authentication
+  match /databases/{db}/documents {
+    // Впишите сюда почту Gmail администратора
     function admin() {
       return request.auth != null
-        && request.auth.token.email == 'admin@podlet.example'
-        && request.auth.token.firebase.sign_in_provider == 'password';
+        && request.auth.token.email_verified == true
+        && request.auth.token.email == 'ВАША_ПОЧТА@gmail.com';
     }
+    function me(id) { return request.auth != null && request.auth.uid == id; }
 
-    // Меню, настройки, фото и статусы читают все, меняет администратор
-    match /menu/{id}   { allow read: if true; allow write: if admin(); }
-    match /conf/{id}   { allow read: if true; allow write: if admin(); }
-    match /photos/{id} { allow read: if true; allow write: if admin(); }
-    match /ostat/{id}  { allow read: if true; allow write: if admin(); }
+    // Меню, настройки и решения по заказам читают все, меняет администратор
+    match /menu/{d}  { allow read: if true; allow write: if admin(); }
+    match /conf/{d}  { allow read: if true; allow write: if admin(); }
+    match /ostat/{d} { allow read: if true; allow write: if admin(); }
 
-    // Себестоимость, журнал и клиенты только для администратора
-    match /costs/{id}   { allow read, write: if admin(); }
-    match /log/{id}     { allow read, write: if admin(); }
-    match /clients/{id} { allow read, write: if admin(); }
+    // Только администратор
+    match /costs/{d}   { allow read, write: if admin(); }
+    match /log/{d}     { allow read, write: if admin(); }
+    match /sales/{d}   { allow read, write: if admin(); }
+    match /sec/{d}     { allow read, write: if admin(); }
+    match /clients/{d} { allow read, write: if admin(); }
 
-    // Заказы: покупатель видит только свои, администратор все
-    match /orders/{uid} {
-      allow read, write: if admin() || (request.auth != null && request.auth.uid == uid);
-    }
+    // Заказы: каждый видит и меняет свои, администратор все
+    match /orders/{uid} { allow read, write: if me(uid) || admin(); }
+
+    // Профиль и адреса: только сам человек
+    match /data/users/{uid}/{d} { allow read, write: if me(uid); }
   }
 }
